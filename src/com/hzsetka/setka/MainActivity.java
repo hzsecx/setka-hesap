@@ -27,8 +27,8 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 1;
-    static final String VERSION_NAME = "1.0";
+    static final int VERSION_CODE = 2;
+    static final String VERSION_NAME = "1.1";
 
     private static final int[] SPACINGS = {10, 15, 20};
     private static final int[] WIRES = {6, 8, 10, 12};
@@ -49,6 +49,8 @@ public class MainActivity extends Activity {
 
     private Updater.Info availableUpdate;
     private Updater.Info pendingUpdate;
+    private String bShareText = "";
+    private String cShareText = "";
     private boolean checking = false;
     private boolean autoChecked = false;
     private boolean updatePrompted = false;
@@ -261,6 +263,8 @@ public class MainActivity extends Activity {
         TextView note = Ui.tv(this, getString(R.string.note_panel), 11f, Ui.MUTED);
         note.setPadding(0, Ui.dp(this, 10), 0, 0);
         rc.addView(note);
+        rc.addView(ghostButton(getString(R.string.share), () -> shareText(bShareText)),
+                topMargin(12));
         v.addView(rc);
 
         watchAll(this::recalcBeton, bWidth, bLength, bLayers, bWaste, bPrice);
@@ -285,6 +289,16 @@ public class MainActivity extends Activity {
         rKg.setText(Ui.n(r.kg, 1) + " " + getString(R.string.kg));
         rKgWaste.setText(Ui.n(r.kgWaste, 1) + " " + getString(R.string.kg));
         rPanels.setText(r.panels + " " + getString(R.string.piece));
+
+        bShareText = getString(R.string.beton_sub) + "\n"
+                + Ui.n(Ui.num(bWidth, 0), 1) + " x " + Ui.n(Ui.num(bLength, 0), 1) + " m · "
+                + layers + " " + getString(R.string.layers) + " · "
+                + spacing + " cm · " + wire + " mm · "
+                + getString(R.string.waste) + " %" + Ui.n(Ui.num(bWaste, 5), 0) + "\n"
+                + getString(R.string.area) + ": " + Ui.n(r.area, 2) + " m²\n"
+                + getString(R.string.weight_waste) + ": " + Ui.n(r.kgWaste, 1) + " kg\n"
+                + getString(R.string.panels) + ": " + r.panels + " " + getString(R.string.piece) + "\n"
+                + getString(R.string.cost) + ": " + Ui.money(r.cost, cur);
     }
 
     // ------------------------------------------------------------- ceper tab
@@ -352,6 +366,8 @@ public class MainActivity extends Activity {
         r2Posts = rowItem(rc, getString(R.string.posts));
         r2Wire = rowItem(rc, getString(R.string.wire_area));
         r2Brace = rowItem(rc, getString(R.string.brace_len));
+        rc.addView(ghostButton(getString(R.string.share), () -> shareText(cShareText)),
+                topMargin(12));
         v.addView(rc);
 
         watchAll(this::recalcCeper, cPerim, cHeight, cPanelW, cRows, cGates, cGateW,
@@ -376,6 +392,15 @@ public class MainActivity extends Activity {
         r2Posts.setText(r.posts + " " + getString(R.string.piece));
         r2Wire.setText(Ui.n(r.wireM2, 1) + " " + getString(R.string.m2));
         r2Brace.setText(Ui.n(r.braceM, 0) + " " + getString(R.string.m));
+
+        cShareText = getString(R.string.ceper_sub) + "\n"
+                + getString(R.string.perimeter) + ": " + Ui.n(Ui.num(cPerim, 0), 1) + " m · "
+                + getString(R.string.height) + ": " + Ui.n(Ui.num(cHeight, 0), 1) + " m\n"
+                + getString(R.string.panels) + ": " + r.panels + " " + getString(R.string.piece) + "\n"
+                + getString(R.string.posts) + ": " + r.posts + " " + getString(R.string.piece) + "\n"
+                + getString(R.string.wire_area) + ": " + Ui.n(r.wireM2, 1) + " m²\n"
+                + getString(R.string.brace_len) + ": " + Ui.n(r.braceM, 0) + " m\n"
+                + getString(R.string.cost) + ": " + Ui.money(r.cost, Prefs.curSymbol(this));
     }
 
     // ---------------------------------------------------------- settings tab
@@ -624,6 +649,26 @@ public class MainActivity extends Activity {
         b.setPadding(0, Ui.dp(this, 11), 0, Ui.dp(this, 11));
         b.setOnClickListener(v -> action.run());
         return b;
+    }
+
+    private TextView ghostButton(String text, Runnable action) {
+        TextView b = Ui.bold(this, text, 13f, Ui.ACCENT);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(Ui.box(this, 0x00000000, 12, 0x66FFB020));
+        b.setPadding(0, Ui.dp(this, 9), 0, Ui.dp(this, 9));
+        b.setOnClickListener(v -> action.run());
+        return b;
+    }
+
+    private void shareText(String text) {
+        if (text == null || text.isEmpty()) return;
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_TEXT, text);
+        try {
+            startActivity(Intent.createChooser(send, getString(R.string.share_chooser)));
+        } catch (Exception ignored) {
+        }
     }
 
     private LinearLayout.LayoutParams weight(float w, int marginRightDp) {

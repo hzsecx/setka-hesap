@@ -28,6 +28,8 @@
     <string name="weight_waste">Fire dahil</string>
     <string name="panels">Panel (2.15×5 m)</string>
     <string name="cost">Maliyet</string>
+    <string name="share">Paylaş</string>
+    <string name="share_chooser">Metrajı paylaş</string>
 
     <string name="perimeter">Çevre (m)</string>
     <string name="height">Yükseklik (m)</string>

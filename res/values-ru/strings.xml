@@ -28,6 +28,8 @@
     <string name="weight_waste">С запасом</string>
     <string name="panels">Панели (2.15×5 м)</string>
     <string name="cost">Стоимость</string>
+    <string name="share">Поделиться</string>
+    <string name="share_chooser">Поделиться расчетом</string>
 
     <string name="perimeter">Периметр (м)</string>
     <string name="height">Высота (м)</string>

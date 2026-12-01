@@ -1,6 +1,6 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0",
-  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.0/setka-hesap-1.0.apk",
-  "notes": "İlk sürüm. Beton hasır ve çeper metrajı, TR/RU dil, uygulama içi güncelleme."
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.1/setka-hesap-1.1.apk",
+  "notes": "Yenilikler:\n- Sonucu paylaş düğmesi (WhatsApp/Telegram vb.)\n- Güncelleme için yedek sunucular"
 }
