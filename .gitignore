@@ -4,3 +4,5 @@ art/*-preview.png
 *.iml
 .idea/
 .DS_Store
+art/icon-src*.png
+art/*-preview*.png
