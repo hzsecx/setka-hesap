@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "1.8",
-  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.8/setka-hesap-1.8.apk",
-  "notes": "Beton setka: atma sayları ilə hesab. Cəmi metr × 0,00617 × məftil² = kq; × ₼/kq + usta pulu = yekun."
+  "versionCode": 10,
+  "versionName": "1.9",
+  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.9/setka-hesap-1.9.apk",
+  "notes": "Ayarlarda 'Dəyərləri sıfırla' düyməsi. Köhnə yaddaş qiymətləri (məs. 2,5 ₼/kq) sıfırlanır."
 }

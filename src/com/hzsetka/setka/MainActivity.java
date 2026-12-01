@@ -26,8 +26,8 @@ import java.io.File;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 9;
-    static final String VERSION_NAME = "1.8";
+    static final int VERSION_CODE = 10;
+    static final String VERSION_NAME = "1.9";
     private static final String MANAT = "₼";
 
     private TextView[] tabs;
@@ -461,6 +461,17 @@ public class MainActivity extends Activity {
         });
         about.addView(link);
         v.addView(about);
+
+        TextView reset = ghostButton(getString(R.string.reset_values), () ->
+                new AlertDialog.Builder(this)
+                        .setMessage(getString(R.string.reset_confirm))
+                        .setPositiveButton(android.R.string.ok, (d, w) -> {
+                            getSharedPreferences("setka", MODE_PRIVATE).edit().clear().apply();
+                            recreate();
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show());
+        v.addView(reset, topMargin(12));
 
         sv.addView(v);
         return sv;
