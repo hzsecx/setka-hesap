@@ -32,7 +32,7 @@
     <string name="share_chooser">Metrajı paylaş</string>
 
     <string name="sec_cell">Göz ölçüsü</string>
-    <string name="cell_w">Göz eni (sm)</string>
+    <string name="cell_w">Göz (sm)</string>
     <string name="cell_h">Göz hündürlüyü (sm)</string>
     <string name="wire_mm">Məftil qalınlığı (mm)</string>
     <string name="roll_h">Tor hündürlüyü (m)</string>

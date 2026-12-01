@@ -27,8 +27,8 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 4;
-    static final String VERSION_NAME = "1.3";
+    static final int VERSION_CODE = 5;
+    static final String VERSION_NAME = "1.4";
     private static final String MANAT = "₼";
 
     private static final int[] SPACINGS = {10, 15, 20};
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private TextView rArea, rKgM2, rKg, rKgWaste, rPanels, rCost;
 
     // Ceper
-    private EditText cCellW, cCellH, cWireD, cRollH, cRollLen, cWirePrice, cLabor, cExtra, cFence, cNote;
+    private EditText cCellW, cWireD, cRollH, cRollLen, cWirePrice, cLabor, cExtra, cFence, cNote;
     private TextView r2M2, r2RollKg, r2RollPrice, r2Rolls, r2TotalKg, r2WireCost, r2Labor, r2Extra, r2Final;
 
     private Updater.Info availableUpdate;
@@ -303,15 +303,13 @@ public class MainActivity extends Activity {
         c1.addView(Ui.section(this, getString(R.string.sec_cell)));
 
         cCellW = Ui.field(this, "2,5");
-        cCellH = Ui.field(this, "2,5");
         cWireD = Ui.field(this, "2,5");
         cRollH = Ui.field(this, "1,5");
         cRollLen = Ui.field(this, "10");
         cFence = Ui.field(this, "10");
 
         LinearLayout r1 = Ui.row(this);
-        r1.addView(Ui.labelled(this, getString(R.string.cell_w), cCellW), weight(1f, 10));
-        r1.addView(Ui.labelled(this, getString(R.string.cell_h), cCellH), weight(1f, 0));
+        r1.addView(Ui.labelled(this, getString(R.string.cell_w), cCellW), weight(1f, 0));
         c1.addView(r1);
 
         LinearLayout r2 = Ui.row(this);
@@ -373,7 +371,7 @@ public class MainActivity extends Activity {
                 topMargin(12));
         v.addView(rc);
 
-        watchAll(this::recalcCeper, cCellW, cCellH, cWireD, cRollH, cRollLen, cWirePrice,
+        watchAll(this::recalcCeper, cCellW, cWireD, cRollH, cRollLen, cWirePrice,
                 cLabor, cExtra, cFence, cNote);
         sv.addView(v);
         return sv;
@@ -384,7 +382,7 @@ public class MainActivity extends Activity {
         double wirePrice = Ui.num(cWirePrice, 0);
         double labor = Ui.num(cLabor, 0);
         double extra = Ui.num(cExtra, 0);
-        Calc.Ceper r = Calc.ceper(Ui.num(cCellW, 0), Ui.num(cCellH, 0), Ui.num(cWireD, 0),
+        Calc.Ceper r = Calc.ceper(Ui.num(cCellW, 0), Ui.num(cCellW, 0), Ui.num(cWireD, 0),
                 Ui.num(cRollH, 0), Ui.num(cRollLen, 0), wirePrice, labor, extra,
                 Ui.num(cFence, 0));
         Prefs.setF(this, "wire_price", (float) wirePrice);
@@ -403,8 +401,7 @@ public class MainActivity extends Activity {
 
         String note = cNote.getText().toString().trim();
         cShareText = getString(R.string.ceper_sub) + "\n"
-                + getString(R.string.cell_w) + ": " + Ui.n(Ui.num(cCellW, 0), 1) + " · "
-                + getString(R.string.cell_h) + ": " + Ui.n(Ui.num(cCellH, 0), 1) + "\n"
+                + getString(R.string.cell_w) + ": " + Ui.n(Ui.num(cCellW, 0), 1) + " sm\n"
                 + getString(R.string.wire_mm) + ": " + Ui.n(Ui.num(cWireD, 0), 1) + " mm\n"
                 + getString(R.string.roll_h) + ": " + Ui.n(Ui.num(cRollH, 0), 1) + " m · "
                 + getString(R.string.roll_len) + ": " + Ui.n(Ui.num(cRollLen, 0), 1) + " m\n"
