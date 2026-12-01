@@ -13,7 +13,8 @@ tətbiq daxilində yenilənmə.
   hündürlüyü × tor uzunluğu = 1 top çəkisi; məftil qiyməti (₼/kq) ilə 1 top
   qiyməti; hasar uzunluğuna görə top sayı, ümumi çəki, məftil xərci, usta pulu
   (₼/m²), əlavə xərc, qeyd və yekun təmiz qiymət.
-- **Ayarlar:** açılışda yeniləmə yoxlaması, versiya, GitHub linki.
+- **Kilid:** 4 rəqəmli PIN (PBKDF2), 5 səhv cəhddən sonra 30 saniyə blok; Android 9+ barmaq izi (platform `BiometricPrompt`); 60 saniyə arxa planda qalanda avtomatik kilid.
+- **Ayarlar:** PIN dəyişmə, barmaq izi açarı, açılışda yeniləmə yoxlaması, versiya, GitHub linki.
 - **Güncelleme:** `version.json` okunur, yeni `versionCode` varsa "Güncelle"
   düğmesi APK'yı indirir ve `PackageInstaller` ile kurar. Aynı imza anahtarı
   kullanıldığı için uygulama silinip yeniden kurulmaz, üzerine güncellenir.

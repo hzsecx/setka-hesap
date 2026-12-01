@@ -28,6 +28,18 @@ final class Prefs {
         sp(c).edit().putBoolean("auto", v).apply();
     }
 
+    static long lockAt(Context c) {
+        return sp(c).getLong("lock_at", 0L);
+    }
+
+    static void setLockAt(Context c, long v) {
+        sp(c).edit().putLong("lock_at", v).apply();
+    }
+
+    static void clearLockAt(Context c) {
+        sp(c).edit().remove("lock_at").apply();
+    }
+
     static int prefsVersion(Context c) {
         return sp(c).getInt("prefs_version", 0);
     }

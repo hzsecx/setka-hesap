@@ -26,9 +26,11 @@ import java.io.File;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 11;
-    static final String VERSION_NAME = "2.0";
     private static final String MANAT = "₼";
+    private static final long AUTO_LOCK_MS = 60_000L;
+
+    private int versionCode = 1;
+    private String versionName = "?";
 
     private TextView[] tabs;
     private FrameLayout content;
@@ -54,8 +56,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (Prefs.prefsVersion(this) != VERSION_CODE) {
-            Prefs.resetValues(this, VERSION_CODE);
+        try {
+            android.content.pm.PackageInfo pi = getPackageManager()
+                    .getPackageInfo(getPackageName(), 0);
+            versionCode = pi.versionCode;
+            versionName = pi.versionName;
+        } catch (Exception ignored) {
+        }
+        if (Prefs.prefsVersion(this) != versionCode) {
+            Prefs.resetValues(this, versionCode);
         }
         getWindow().setStatusBarColor(Ui.BG);
         getWindow().setNavigationBarColor(Ui.BG);
@@ -80,6 +89,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        long lockAt = Prefs.lockAt(this);
+        if (lockAt > 0 && System.currentTimeMillis() - lockAt > AUTO_LOCK_MS) {
+            Prefs.clearLockAt(this);
+            startActivity(new Intent(this, LockActivity.class));
+            return;
+        }
         if (pendingUpdate != null && canInstallPackages()) {
             Updater.Info info = pendingUpdate;
             pendingUpdate = null;
@@ -89,6 +104,14 @@ public class MainActivity extends Activity {
         if (!autoChecked && Prefs.autoCheck(this)) {
             autoChecked = true;
             checkForUpdate(false);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()) {
+            Prefs.setLockAt(this, System.currentTimeMillis());
         }
     }
 
@@ -439,8 +462,8 @@ public class MainActivity extends Activity {
 
         LinearLayout updCard = Ui.card(this);
         updCard.addView(Ui.section(this, getString(R.string.sec_updates)));
-        updCard.addView(Ui.tv(this, getString(R.string.version) + " " + VERSION_NAME
-                + " (" + VERSION_CODE + ")", 13f, Ui.TEXT));
+        updCard.addView(Ui.tv(this, getString(R.string.version) + " " + versionName
+                + " (" + versionCode + ")", 13f, Ui.TEXT));
 
         Switch auto = new Switch(this);
         auto.setText(getString(R.string.auto_check));
@@ -454,6 +477,33 @@ public class MainActivity extends Activity {
         TextView checkBtn = button(getString(R.string.check_updates), () -> checkForUpdate(true));
         updCard.addView(checkBtn, topMargin(6));
         v.addView(updCard);
+
+        LinearLayout secCard = Ui.card(this);
+        secCard.setLayoutParams(topMargin(12));
+        secCard.addView(Ui.section(this, getString(R.string.lock_security)));
+        TextView changePin = ghostButton(getString(R.string.lock_change_pin), () ->
+                startActivity(new Intent(this, LockActivity.class)
+                        .putExtra(LockActivity.EXTRA_CHANGE, true)));
+        secCard.addView(changePin, topMargin(4));
+
+        final boolean canBio = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+        Switch bio = new Switch(this);
+        bio.setText(getString(R.string.lock_bio_toggle));
+        bio.setTextSize(13f);
+        bio.setTextColor(Ui.TEXT);
+        bio.setEnabled(canBio);
+        bio.setChecked(canBio && LockStore.biometricEnabled(this));
+        bio.setPadding(0, Ui.dp(this, 8), 0, 0);
+        bio.setOnCheckedChangeListener((b, on) -> {
+            if (on && !canBio) {
+                b.setChecked(false);
+                toast(getString(R.string.lock_bio_unavailable));
+                return;
+            }
+            LockStore.setBiometricEnabled(this, on);
+        });
+        secCard.addView(bio);
+        v.addView(secCard);
 
         LinearLayout about = Ui.card(this);
         about.setLayoutParams(topMargin(12));
@@ -496,7 +546,7 @@ public class MainActivity extends Activity {
                     if (manual) toast(getString(R.string.update_error));
                     return;
                 }
-                if (info.code > VERSION_CODE) {
+                if (info.code > versionCode) {
                     availableUpdate = info;
                     banner.setText(getString(R.string.new_update_banner, info.name)
                             + " · " + getString(R.string.update_now) + " →");

@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "2.0",
-  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v2.0/setka-hesap-2.0.apk",
-  "notes": "Yeni versiyada qiymətlər avtomatik defaulta qayıdır (əl ilə sıfırlama yoxdur).\nCədvəldə məftil qiyməti sətri göstərilir."
+  "versionCode": 12,
+  "versionName": "2.1",
+  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v2.1/setka-hesap-2.1.apk",
+  "notes": "PIN + barmaq izi kilidi, avtomatik kilid (60 san), dizayn və rəqəm girişi təkmilləşdirmələri."
 }

@@ -66,6 +66,25 @@
     <string name="formula_note">Düstur: 13,4 × məftil² ÷ göz (mm) = 1 m² çəki (kq); × hündürlük × uzunluq = 1 top çəkisi.</string>
     <string name="per_m2">1 m²</string>
 
+    <string name="lock_set_title">PIN təyin et</string>
+    <string name="lock_confirm_title">PIN-i təkrarla</string>
+    <string name="lock_enter_title">PIN daxil et</string>
+    <string name="lock_enter_old">Köhnə PIN-i daxil et</string>
+    <string name="lock_pin_hint">4 rəqəmli kod</string>
+    <string name="lock_wrong">Yanlış PIN</string>
+    <string name="lock_mismatch">PIN-lər uyğun deyil</string>
+    <string name="lock_locked">Çox cəhd. %1$d saniyə gözləyin</string>
+    <string name="lock_bio_title">Barmaq izi</string>
+    <string name="lock_bio_sub">Kilidi açmaq üçün barmağınızı toxundurun</string>
+    <string name="lock_use_pin">PIN istifadə et</string>
+    <string name="lock_bio_ask">Barmaq izi ilə girişi aktivləşdirsin?</string>
+    <string name="lock_bio_yes">Bəli, aktivləşdir</string>
+    <string name="lock_bio_enabled">Barmaq izi aktivdir</string>
+    <string name="lock_bio_unavailable">Bu cihazda barmaq izi mövcud deyil</string>
+    <string name="lock_security">Təhlükəsizlik</string>
+    <string name="lock_change_pin">PIN-i dəyiş</string>
+    <string name="lock_bio_toggle">Barmaq izi ilə giriş</string>
+    <string name="lock_pin_changed">PIN dəyişdirildi</string>
     <string name="sec_updates">Yeniləmə</string>
     <string name="check_updates">Yeniləməni yoxla</string>
     <string name="auto_check">Açılışda yoxla</string>

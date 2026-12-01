@@ -24,7 +24,7 @@ final class Ui {
     static final int TEXT = 0xFFF2F4F7;
     static final int MUTED = 0xFF8B94A3;
     static final int ACCENT = 0xFFFFB020;
-    static final int LINE = 0xFF2B333E;
+    static final int LINE = 0xFF39424F;
     static final int GOOD = 0xFF4CD07D;
 
     private Ui() {}
@@ -54,6 +54,12 @@ final class Ui {
     static TextView bold(Context c, CharSequence s, float sizeSp, int color) {
         TextView t = tv(c, s, sizeSp, color);
         t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    static TextView mono(Context c, CharSequence s, float sizeSp, int color) {
+        TextView t = tv(c, s, sizeSp, color);
+        t.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         return t;
     }
 
@@ -100,10 +106,39 @@ final class Ui {
         });
     }
 
+    /**
+     * Accepts 2,5 / 2.5 / 1.234,5 / 1,234.5 and plain integers.
+     * Anything unparsable falls back to the supplied default.
+     */
     static double num(EditText e, double def) {
+        String raw = e.getText().toString().trim();
+        if (raw.isEmpty()) return def;
+        String s = raw.replace(" ", "").replace("\u00A0", "").replace("₼", "");
+        if (s.isEmpty()) return def;
+
+        int lastComma = s.lastIndexOf(',');
+        int lastDot = s.lastIndexOf('.');
+        if (lastComma >= 0 && lastDot >= 0) {
+            if (lastComma > lastDot) s = s.replace(".", "").replace(',', '.');
+            else s = s.replace(",", "");
+        } else if (lastComma >= 0) {
+            if (s.indexOf(',') == lastComma && s.length() - lastComma - 1 == 3) {
+                s = s.replace(",", "");
+            } else {
+                s = s.replace(',', '.');
+            }
+        } else if (lastDot >= 0) {
+            int firstDot = s.indexOf('.');
+            if (firstDot != lastDot) {
+                String tail = s.substring(lastDot + 1);
+                String head = s.substring(0, lastDot).replace(".", "");
+                s = head + "." + tail;
+            } else if (s.length() > 4 && s.length() - lastDot - 1 == 3) {
+                s = s.replace(".", "");
+            }
+        }
+
         try {
-            String s = e.getText().toString().trim().replace(',', '.');
-            if (s.isEmpty()) return def;
             double v = Double.parseDouble(s);
             return Double.isNaN(v) || Double.isInfinite(v) ? def : v;
         } catch (Exception ex) {
