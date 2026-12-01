@@ -27,8 +27,8 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 3;
-    static final String VERSION_NAME = "1.2";
+    static final int VERSION_CODE = 4;
+    static final String VERSION_NAME = "1.3";
     private static final String MANAT = "₼";
 
     private static final int[] SPACINGS = {10, 15, 20};
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private TextView rArea, rKgM2, rKg, rKgWaste, rPanels, rCost;
 
     // Ceper
-    private EditText cCellW, cCellH, cRollH, cRollLen, cWirePrice, cLabor, cExtra, cFence, cNote;
+    private EditText cCellW, cCellH, cWireD, cRollH, cRollLen, cWirePrice, cLabor, cExtra, cFence, cNote;
     private TextView r2M2, r2RollKg, r2RollPrice, r2Rolls, r2TotalKg, r2WireCost, r2Labor, r2Extra, r2Final;
 
     private Updater.Info availableUpdate;
@@ -304,8 +304,10 @@ public class MainActivity extends Activity {
 
         cCellW = Ui.field(this, "2,5");
         cCellH = Ui.field(this, "2,5");
+        cWireD = Ui.field(this, "2,5");
         cRollH = Ui.field(this, "1,5");
         cRollLen = Ui.field(this, "10");
+        cFence = Ui.field(this, "10");
 
         LinearLayout r1 = Ui.row(this);
         r1.addView(Ui.labelled(this, getString(R.string.cell_w), cCellW), weight(1f, 10));
@@ -314,9 +316,15 @@ public class MainActivity extends Activity {
 
         LinearLayout r2 = Ui.row(this);
         r2.setPadding(0, Ui.dp(this, 10), 0, 0);
-        r2.addView(Ui.labelled(this, getString(R.string.roll_h), cRollH), weight(1f, 10));
-        r2.addView(Ui.labelled(this, getString(R.string.roll_len), cRollLen), weight(1f, 0));
+        r2.addView(Ui.labelled(this, getString(R.string.wire_mm), cWireD), weight(1f, 10));
+        r2.addView(Ui.labelled(this, getString(R.string.roll_h), cRollH), weight(1f, 0));
         c1.addView(r2);
+
+        LinearLayout r2b = Ui.row(this);
+        r2b.setPadding(0, Ui.dp(this, 10), 0, 0);
+        r2b.addView(Ui.labelled(this, getString(R.string.roll_len), cRollLen), weight(1f, 10));
+        r2b.addView(Ui.labelled(this, getString(R.string.fence_len), cFence), weight(1f, 0));
+        c1.addView(r2b);
         v.addView(c1);
 
         LinearLayout c2 = Ui.card(this);
@@ -326,7 +334,6 @@ public class MainActivity extends Activity {
         cWirePrice = Ui.field(this, trim(Prefs.f(this, "wire_price", 2.5f)));
         cLabor = Ui.field(this, trim(Prefs.f(this, "labor_m2", 2f)));
         cExtra = Ui.field(this, trim(Prefs.f(this, "extra", 0f)));
-        cFence = Ui.field(this, "10");
 
         LinearLayout r3 = Ui.row(this);
         r3.addView(Ui.labelled(this, getString(R.string.wire_price), cWirePrice), weight(1f, 10));
@@ -335,8 +342,7 @@ public class MainActivity extends Activity {
 
         LinearLayout r4 = Ui.row(this);
         r4.setPadding(0, Ui.dp(this, 10), 0, 0);
-        r4.addView(Ui.labelled(this, getString(R.string.extra_cost), cExtra), weight(1f, 10));
-        r4.addView(Ui.labelled(this, getString(R.string.fence_len), cFence), weight(1f, 0));
+        r4.addView(Ui.labelled(this, getString(R.string.extra_cost), cExtra), weight(1f, 0));
         c2.addView(r4);
 
         cNote = Ui.field(this, "");
@@ -367,8 +373,8 @@ public class MainActivity extends Activity {
                 topMargin(12));
         v.addView(rc);
 
-        watchAll(this::recalcCeper, cCellW, cCellH, cRollH, cRollLen, cWirePrice, cLabor,
-                cExtra, cFence, cNote);
+        watchAll(this::recalcCeper, cCellW, cCellH, cWireD, cRollH, cRollLen, cWirePrice,
+                cLabor, cExtra, cFence, cNote);
         sv.addView(v);
         return sv;
     }
@@ -378,8 +384,9 @@ public class MainActivity extends Activity {
         double wirePrice = Ui.num(cWirePrice, 0);
         double labor = Ui.num(cLabor, 0);
         double extra = Ui.num(cExtra, 0);
-        Calc.Ceper r = Calc.ceper(Ui.num(cCellW, 0), Ui.num(cCellH, 0), Ui.num(cRollH, 0),
-                Ui.num(cRollLen, 0), wirePrice, labor, extra, Ui.num(cFence, 0));
+        Calc.Ceper r = Calc.ceper(Ui.num(cCellW, 0), Ui.num(cCellH, 0), Ui.num(cWireD, 0),
+                Ui.num(cRollH, 0), Ui.num(cRollLen, 0), wirePrice, labor, extra,
+                Ui.num(cFence, 0));
         Prefs.setF(this, "wire_price", (float) wirePrice);
         Prefs.setF(this, "labor_m2", (float) labor);
         Prefs.setF(this, "extra", (float) extra);
@@ -398,6 +405,7 @@ public class MainActivity extends Activity {
         cShareText = getString(R.string.ceper_sub) + "\n"
                 + getString(R.string.cell_w) + ": " + Ui.n(Ui.num(cCellW, 0), 1) + " · "
                 + getString(R.string.cell_h) + ": " + Ui.n(Ui.num(cCellH, 0), 1) + "\n"
+                + getString(R.string.wire_mm) + ": " + Ui.n(Ui.num(cWireD, 0), 1) + " mm\n"
                 + getString(R.string.roll_h) + ": " + Ui.n(Ui.num(cRollH, 0), 1) + " m · "
                 + getString(R.string.roll_len) + ": " + Ui.n(Ui.num(cRollLen, 0), 1) + " m\n"
                 + getString(R.string.roll_kg) + ": " + Ui.n(r.rollKg, 2) + " kq\n"

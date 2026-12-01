@@ -43,10 +43,13 @@ final class Calc {
     }
 
     /**
-     * Chain-link (rabitsa) roll pricing, simple trade formula:
-     * kg per m2 = cell width (cm) x cell height (cm);
+     * Chain-link (rabitsa) weight, trade formula:
+     * kg per m2 = 13.4 x wire(mm)^2 / cell(mm);
      * roll weight = kg/m2 x roll height x roll length.
      */
+    /** Galvanized wire constant: kg/m2 = 13.4 * d^2 / cell_mm. */
+    static final double GALV_CONST = 13.4;
+
     static final class Ceper {
         double kgPerM2;
         double rollArea;
@@ -61,8 +64,9 @@ final class Calc {
         double finalCost;
     }
 
-    static Ceper ceper(double cellWcm, double cellHcm, double rollHeightM, double rollLengthM,
-                       double wirePricePerKg, double laborPerM2, double extra, double fenceLengthM) {
+    static Ceper ceper(double cellWcm, double cellHcm, double wireMm, double rollHeightM,
+                       double rollLengthM, double wirePricePerKg, double laborPerM2,
+                       double extra, double fenceLengthM) {
         Ceper r = new Ceper();
         double cellW = Math.max(0, cellWcm);
         double cellH = Math.max(0, cellHcm);
@@ -70,7 +74,10 @@ final class Calc {
         double rollL = Math.max(0, rollLengthM);
         double fence = Math.max(0, fenceLengthM);
 
-        r.kgPerM2 = cellW * cellH;
+        double cellXmm = Math.max(0.1, cellW * 10.0);
+        double cellYmm = Math.max(0.1, cellH * 10.0);
+        double d = Math.max(0, wireMm);
+        r.kgPerM2 = GALV_CONST * d * d / 2.0 * (1.0 / cellXmm + 1.0 / cellYmm);
         r.rollArea = rollH * rollL;
         r.rollKg = r.kgPerM2 * r.rollArea;
         r.rollPrice = r.rollKg * Math.max(0, wirePricePerKg);

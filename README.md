@@ -9,7 +9,7 @@ tətbiq daxilində yenilənmə.
 - **Beton setka:** en × uzunluq, qat sayı, göz (10/15/20 sm), məftil (6/8/10/12
   mm), itki %. Nəticə: sahə, kq/m², ümumi çəki, itki ilə çəki, 2.15 × 5.00 m
   panel sayı, maya dəyəri.
-- **Çeper setka:** göz eni × göz hündürlüyü (sm) = 1 m² çəki (kq); tor
+- **Çeper setka:** 13,4 × məftil² (mm) ÷ göz (mm) = 1 m² çəki (kq); × tor
   hündürlüyü × tor uzunluğu = 1 top çəkisi; məftil qiyməti (₼/kq) ilə 1 top
   qiyməti; hasar uzunluğuna görə top sayı, ümumi çəki, məftil xərci, usta pulu
   (₼/m²), əlavə xərc, qeyd və yekun təmiz qiymət.

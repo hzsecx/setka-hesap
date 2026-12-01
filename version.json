@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
-  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.2/setka-hesap-1.2.apk",
-  "notes": "Yeniliklər:\n- Azərbaycan dili, tək valyuta manat (₼)\n- Çeper setka yeni düsturla (göz × hündürlük × uzunluq)\n- Məftil qiyməti, usta pulu, əlavə xərc, qeyd\n- Yekun təmiz qiymət"
+  "versionCode": 4,
+  "versionName": "1.3",
+  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.3/setka-hesap-1.3.apk",
+  "notes": "Düzəliş: çeper setka çəkisi = 13,4 × məftil² ÷ göz (mm).\n- Məftil qalınlığı (mm) sahəsi əlavə olundu\n- Nümunə: 2,5 mm, 2,5 sm göz, 1,5×10 m → 3,35 kq/m², 50,25 kq/top"
 }

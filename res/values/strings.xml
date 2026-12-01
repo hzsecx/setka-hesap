@@ -34,6 +34,7 @@
     <string name="sec_cell">Göz ölçüsü</string>
     <string name="cell_w">Göz eni (sm)</string>
     <string name="cell_h">Göz hündürlüyü (sm)</string>
+    <string name="wire_mm">Məftil qalınlığı (mm)</string>
     <string name="roll_h">Tor hündürlüyü (m)</string>
     <string name="roll_len">Tor uzunluğu (m)</string>
 
@@ -52,7 +53,7 @@
     <string name="labor_cost">Usta pulu</string>
     <string name="extra_line">Əlavə xərc</string>
     <string name="final_price">Yekun qiymət</string>
-    <string name="formula_note">Düstur: göz eni × göz hündürlüyü = 1 m² çəki (kq), sonra hündürlük × uzunluq.</string>
+    <string name="formula_note">Düstur: 13,4 × məftil² ÷ göz (mm) = 1 m² çəki (kq); × hündürlük × uzunluq = 1 top çəkisi.</string>
     <string name="per_m2">1 m²</string>
 
     <string name="sec_updates">Yeniləmə</string>
