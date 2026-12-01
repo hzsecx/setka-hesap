@@ -27,6 +27,7 @@ tətbiq daxilində yenilənmə.
 Gereken: JDK 17+, Android SDK (platform 34, build-tools 35.0.0).
 
 ```bash
+./test.sh           # düstur testleri (All tests passed)
 ./build.sh          # -> dist/setka-hesap-<sürüm>.apk
 ```
 
