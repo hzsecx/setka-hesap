@@ -1,0 +1,6 @@
+build/
+dist/
+art/*-preview.png
+*.iml
+.idea/
+.DS_Store
