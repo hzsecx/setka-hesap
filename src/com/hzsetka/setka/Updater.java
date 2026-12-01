@@ -20,9 +20,14 @@ import java.nio.charset.StandardCharsets;
 
 /** Self-update: reads version.json, downloads the APK and hands it to PackageInstaller. */
 final class Updater {
-    static final String VERSION_URL =
-            "https://raw.githubusercontent.com/hzsecx/setka-hesap/main/version.json";
     static final String INSTALL_ACTION = "com.hzsetka.setka.INSTALL_RESULT";
+
+    /** Primary + CDN mirrors for version.json (some networks block raw.githubusercontent). */
+    private static final String[] VERSION_SOURCES = {
+            "https://raw.githubusercontent.com/hzsecx/setka-hesap/main/version.json",
+            "https://cdn.jsdelivr.net/gh/hzsecx/setka-hesap@main/version.json",
+            "https://github.com/hzsecx/setka-hesap/raw/main/version.json"
+    };
 
     private Updater() {}
 
@@ -38,8 +43,20 @@ final class Updater {
     }
 
     static Info fetch() throws Exception {
+        Exception last = null;
+        for (String source : VERSION_SOURCES) {
+            try {
+                return fetchFrom(source);
+            } catch (Exception e) {
+                last = e;
+            }
+        }
+        throw last != null ? last : new IOException("no source");
+    }
+
+    private static Info fetchFrom(String base) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(
-                VERSION_URL + "?t=" + System.currentTimeMillis()).openConnection();
+                base + "?t=" + System.currentTimeMillis()).openConnection();
         c.setConnectTimeout(10000);
         c.setReadTimeout(10000);
         c.setInstanceFollowRedirects(true);
