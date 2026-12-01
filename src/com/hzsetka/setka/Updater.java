@@ -22,11 +22,11 @@ import java.nio.charset.StandardCharsets;
 final class Updater {
     static final String INSTALL_ACTION = "com.hzsetka.setka.INSTALL_RESULT";
 
-    /** Primary + CDN mirrors for version.json (some networks block raw.githubusercontent). */
+    /** Update manifest sources, freshest first. The release asset is never cached. */
     private static final String[] VERSION_SOURCES = {
+            "https://github.com/hzsecx/setka-hesap/releases/latest/download/version.json",
             "https://raw.githubusercontent.com/hzsecx/setka-hesap/main/version.json",
-            "https://cdn.jsdelivr.net/gh/hzsecx/setka-hesap@main/version.json",
-            "https://github.com/hzsecx/setka-hesap/raw/main/version.json"
+            "https://cdn.jsdelivr.net/gh/hzsecx/setka-hesap@main/version.json"
     };
 
     private Updater() {}
