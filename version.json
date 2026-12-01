@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "2.1",
-  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v2.1/setka-hesap-2.1.apk",
-  "notes": "PIN + barmaq izi kilidi, avtomatik kilid (60 san), dizayn və rəqəm girişi təkmilləşdirmələri."
+  "versionCode": 13,
+  "versionName": "2.2",
+  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v2.2/setka-hesap-2.2.apk",
+  "notes": "Barmaq izi və telefon PIN-i ilə giriş (Android 10+). Telefon kilidi yoxdursa, tətbiq PIN-i fallback."
 }

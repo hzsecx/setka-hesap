@@ -3,6 +3,7 @@ package com.hzsetka.setka;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -481,10 +482,25 @@ public class MainActivity extends Activity {
         LinearLayout secCard = Ui.card(this);
         secCard.setLayoutParams(topMargin(12));
         secCard.addView(Ui.section(this, getString(R.string.lock_security)));
-        TextView changePin = ghostButton(getString(R.string.lock_change_pin), () ->
-                startActivity(new Intent(this, LockActivity.class)
-                        .putExtra(LockActivity.EXTRA_CHANGE, true)));
-        secCard.addView(changePin, topMargin(4));
+        KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        final boolean deviceSecure = km != null && km.isDeviceSecure();
+        if (deviceSecure) {
+            Switch dev = new Switch(this);
+            dev.setText(getString(R.string.lock_device_toggle));
+            dev.setTextSize(13f);
+            dev.setTextColor(Ui.TEXT);
+            dev.setChecked(Prefs.useDeviceLock(this));
+            dev.setPadding(0, Ui.dp(this, 10), 0, 0);
+            dev.setOnCheckedChangeListener((b, on) -> Prefs.setUseDeviceLock(this, on));
+            secCard.addView(dev);
+        }
+
+        if (LockStore.hasPin(this)) {
+            TextView changePin = ghostButton(getString(R.string.lock_change_pin), () ->
+                    startActivity(new Intent(this, LockActivity.class)
+                            .putExtra(LockActivity.EXTRA_CHANGE, true)));
+            secCard.addView(changePin, topMargin(8));
+        }
 
         final boolean canBio = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
         Switch bio = new Switch(this);

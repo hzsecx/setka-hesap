@@ -81,6 +81,11 @@
     <string name="lock_bio_yes">Bəli, aktivləşdir</string>
     <string name="lock_bio_enabled">Barmaq izi aktivdir</string>
     <string name="lock_bio_unavailable">Bu cihazda barmaq izi mövcud deyil</string>
+    <string name="lock_device_title">Kilidi aç</string>
+    <string name="lock_device_sub">Telefonun barmaq izi, PIN-i və ya naxışı ilə</string>
+    <string name="lock_device_button">Telefon kilidi ilə aç</string>
+    <string name="lock_device_toggle">Telefon kilidi ilə giriş</string>
+    <string name="lock_device_no_lock">Telefonun ekran kilidi yoxdur</string>
     <string name="lock_security">Təhlükəsizlik</string>
     <string name="lock_change_pin">PIN-i dəyiş</string>
     <string name="lock_bio_toggle">Barmaq izi ilə giriş</string>

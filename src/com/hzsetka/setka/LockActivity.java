@@ -3,6 +3,8 @@ package com.hzsetka.setka;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.app.KeyguardManager;
+import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,10 +24,12 @@ public class LockActivity extends Activity {
     static final String EXTRA_CHANGE = "change_pin";
     private static final int PIN_LEN = 4;
 
-    private enum Mode { SETUP, CONFIRM, UNLOCK }
+    private enum Mode { SETUP, CONFIRM, UNLOCK, DEVICE }
 
-    private TextView title, subtitle, dots, error, bioBtn;
+    private TextView title, subtitle, dots, error, bioBtn, deviceBtn;
+    private LinearLayout pad;
     private Mode mode = Mode.UNLOCK;
+    private static final int REQ_DEVICE = 1001;
     private final StringBuilder input = new StringBuilder();
     private String firstPin;
     private boolean changePending;
@@ -46,12 +50,15 @@ public class LockActivity extends Activity {
         changePending = getIntent().getBooleanExtra(EXTRA_CHANGE, false);
         setContentView(buildUi());
 
-        if (!LockStore.hasPin(this)) {
+        boolean deviceLock = isDeviceSecure() && Prefs.useDeviceLock(this);
+        if (deviceLock) {
+            mode = Mode.DEVICE;
+        } else if (!LockStore.hasPin(this)) {
             mode = Mode.SETUP;
         } else {
             mode = Mode.UNLOCK;
         }
-        if (changePending && mode == Mode.SETUP) changePending = false;
+        if (changePending && mode != Mode.UNLOCK) changePending = false;
         applyMode();
     }
 
@@ -59,8 +66,15 @@ public class LockActivity extends Activity {
     protected void onResume() {
         super.onResume();
         bioPrompted = false;
-        maybeAutoBiometric();
-        if (LockStore.remainingLock(this) > 0) startLockout();
+        if (mode == Mode.DEVICE) {
+            if (!bioPrompted) {
+                bioPrompted = true;
+                promptDeviceCredential();
+            }
+        } else {
+            maybeAutoBiometric();
+        }
+        if (mode != Mode.DEVICE && LockStore.remainingLock(this) > 0) startLockout();
     }
 
     @Override
@@ -108,7 +122,7 @@ public class LockActivity extends Activity {
         error.setMinHeight(Ui.dp(this, 22));
         root.addView(error);
 
-        LinearLayout pad = Ui.column(this);
+        pad = Ui.column(this);
         pad.setPadding(0, Ui.dp(this, 10), 0, 0);
         root.addView(pad, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -138,6 +152,14 @@ public class LockActivity extends Activity {
         last.addView(del, keyLp());
         pad.addView(last);
 
+        deviceBtn = button(getString(R.string.lock_device_button),
+                this::promptDeviceCredential);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = Ui.dp(this, 18);
+        root.addView(deviceBtn, blp);
+        deviceBtn.setVisibility(View.GONE);
+
         sv.addView(root);
         return sv;
     }
@@ -147,6 +169,15 @@ public class LockActivity extends Activity {
                 Ui.dp(this, 60), 1f);
         lp.setMargins(Ui.dp(this, 5), Ui.dp(this, 5), Ui.dp(this, 5), Ui.dp(this, 5));
         return lp;
+    }
+
+    private TextView button(String text, Runnable action) {
+        TextView b = Ui.bold(this, text, 14f, 0xFF12151A);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(Ui.box(this, Ui.ACCENT, 12, 0));
+        b.setPadding(0, Ui.dp(this, 13), 0, Ui.dp(this, 13));
+        b.setOnClickListener(v -> action.run());
+        return b;
     }
 
     private TextView key(String label, Runnable action) {
@@ -164,6 +195,21 @@ public class LockActivity extends Activity {
     }
 
     private void applyMode() {
+        if (mode == Mode.DEVICE) {
+            title.setText(getString(R.string.lock_device_title));
+            subtitle.setText(getString(R.string.lock_device_sub));
+            pad.setVisibility(View.GONE);
+            dots.setVisibility(View.GONE);
+            error.setVisibility(View.GONE);
+            deviceBtn.setVisibility(View.VISIBLE);
+            if (bioBtn != null) bioBtn.setVisibility(View.GONE);
+            return;
+        }
+        if (pad != null) pad.setVisibility(View.VISIBLE);
+        if (dots != null) dots.setVisibility(View.VISIBLE);
+        if (error != null) error.setVisibility(View.VISIBLE);
+        if (deviceBtn != null) deviceBtn.setVisibility(View.GONE);
+
         if (mode == Mode.SETUP) {
             title.setText(getString(R.string.lock_set_title));
             subtitle.setText(getString(R.string.lock_pin_hint));
@@ -342,6 +388,71 @@ public class LockActivity extends Activity {
                     });
         } catch (Exception e) {
             toast(getString(R.string.lock_bio_unavailable));
+        }
+    }
+
+    private boolean isDeviceSecure() {
+        try {
+            KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            return km != null && km.isDeviceSecure();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void promptDeviceCredential() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                java.util.concurrent.Executor exec = getMainExecutor();
+                BiometricPrompt.Builder builder = new BiometricPrompt.Builder(this)
+                        .setTitle(getString(R.string.lock_device_title))
+                        .setSubtitle(getString(R.string.lock_device_sub))
+                        .setConfirmationRequired(false);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    builder.setAllowedAuthenticators(
+                            BiometricManager.Authenticators.BIOMETRIC_STRONG
+                                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                } else {
+                    builder.setDeviceCredentialAllowed(true);
+                }
+                BiometricPrompt prompt = builder.build();
+                prompt.authenticate(new CancellationSignal(), exec,
+                        new BiometricPrompt.AuthenticationCallback() {
+                            @Override
+                            public void onAuthenticationSucceeded(
+                                    BiometricPrompt.AuthenticationResult result) {
+                                unlockSuccess();
+                            }
+                        });
+                return;
+            } catch (Exception ignored) {
+                // Fall through to the system keyguard screen.
+            }
+        }
+        try {
+            KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            if (km == null) {
+                toast(getString(R.string.lock_bio_unavailable));
+                return;
+            }
+            Intent intent = km.createConfirmDeviceCredentialIntent(
+                    getString(R.string.lock_device_title),
+                    getString(R.string.lock_device_sub));
+            if (intent == null) {
+                toast(getString(R.string.lock_device_no_lock));
+                return;
+            }
+            startActivityForResult(intent, REQ_DEVICE);
+        } catch (Exception e) {
+            toast(getString(R.string.lock_bio_unavailable));
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_DEVICE && resultCode == RESULT_OK) {
+            unlockSuccess();
         }
     }
 

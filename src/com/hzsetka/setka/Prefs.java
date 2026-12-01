@@ -20,6 +20,14 @@ final class Prefs {
         sp(c).edit().putFloat(key, v).apply();
     }
 
+    static boolean useDeviceLock(Context c) {
+        return sp(c).getBoolean("device_lock", true);
+    }
+
+    static void setUseDeviceLock(Context c, boolean v) {
+        sp(c).edit().putBoolean("device_lock", v).apply();
+    }
+
     static boolean autoCheck(Context c) {
         return sp(c).getBoolean("auto", true);
     }
