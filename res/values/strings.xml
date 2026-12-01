@@ -41,7 +41,9 @@
     <string name="sec_costs">Qiymət və xərc</string>
     <string name="wire_price">Məftil qiyməti (₼/kq)</string>
     <string name="labor_m2">Usta pulu (₼/m²)</string>
+    <string name="labor_total">Usta pulu cəmi (₼)</string>
     <string name="extra_cost">Əlavə xərc (₼)</string>
+    <string name="roll_kg_input">Top çəkisi (kq, məlumdursa)</string>
     <string name="col_metric">Göstərici</string>
     <string name="col_value">Dəyər</string>
     <string name="note">Qeyd</string>

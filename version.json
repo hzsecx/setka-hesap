@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
-  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.5/setka-hesap-1.5.apk",
-  "notes": "Nəticələr Excel üslubunda cədvəl (Göstərici | Dəyər).\nHasar uzunluğu əvəzinə Top sayı yazılır, yekun aşağıda göstərilir."
+  "versionCode": 7,
+  "versionName": "1.6",
+  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.6/setka-hesap-1.6.apk",
+  "notes": "Usta pulu: 'cəmi (₼)' və '(₼/m²)' ayrı sahələr. 9 yazsan yekuna 9 ₼ düşür.\nYeni 'Top çəkisi (kq)' sahəsi: satıcı çəkisini yaz (məs. 9,6 kq), qiymət ona görə hesablanır."
 }

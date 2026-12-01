@@ -66,7 +66,7 @@ final class Calc {
 
     static Ceper ceper(double cellWcm, double cellHcm, double wireMm, double rollHeightM,
                        double rollLengthM, double wirePricePerKg, double laborPerM2,
-                       double extra, int rollCount) {
+                       double laborTotal, double extra, int rollCount, double knownRollKg) {
         Ceper r = new Ceper();
         double cellW = Math.max(0, cellWcm);
         double cellH = Math.max(0, cellHcm);
@@ -79,14 +79,17 @@ final class Calc {
         double d = Math.max(0, wireMm);
         r.kgPerM2 = GALV_CONST * d * d / 2.0 * (1.0 / cellXmm + 1.0 / cellYmm);
         r.rollArea = rollH * rollL;
-        r.rollKg = r.kgPerM2 * r.rollArea;
+        r.rollKg = knownRollKg > 0 ? knownRollKg : r.kgPerM2 * r.rollArea;
+        if (knownRollKg > 0 && r.rollArea > 0) {
+            r.kgPerM2 = knownRollKg / r.rollArea;
+        }
         r.rollPrice = r.rollKg * Math.max(0, wirePricePerKg);
 
         r.rolls = rolls;
         r.totalArea = rolls * r.rollArea;
         r.totalKg = rolls * r.rollKg;
         r.wireCost = r.rollPrice * r.rolls;
-        r.labor = r.totalArea * Math.max(0, laborPerM2);
+        r.labor = Math.max(0, laborTotal) + r.totalArea * Math.max(0, laborPerM2);
         r.extra = Math.max(0, extra);
         r.finalCost = r.wireCost + r.labor + r.extra;
         return r;

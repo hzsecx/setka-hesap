@@ -27,8 +27,8 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 6;
-    static final String VERSION_NAME = "1.5";
+    static final int VERSION_CODE = 7;
+    static final String VERSION_NAME = "1.6";
     private static final String MANAT = "₼";
 
     private static final int[] SPACINGS = {10, 15, 20};
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private TextView rArea, rKgM2, rKg, rKgWaste, rPanels, rCost;
 
     // Ceper
-    private EditText cCellW, cWireD, cRollH, cRollLen, cRolls, cWirePrice, cLabor, cExtra, cNote;
+    private EditText cCellW, cWireD, cRollH, cRollLen, cRolls, cWirePrice, cLabor, cLaborTotal, cExtra, cNote, cRollKg;
     private TextView r2M2, r2RollKg, r2RollPrice, r2Rolls, r2TotalKg, r2WireCost, r2Labor, r2Extra, r2Final;
 
     private Updater.Info availableUpdate;
@@ -307,6 +307,7 @@ public class MainActivity extends Activity {
         cRollH = Ui.field(this, "1,5");
         cRollLen = Ui.field(this, "10");
         cRolls = Ui.field(this, "1");
+        cRollKg = Ui.field(this, "");
 
         LinearLayout r1 = Ui.row(this);
         r1.addView(Ui.labelled(this, getString(R.string.cell_w), cCellW), weight(1f, 0));
@@ -330,18 +331,25 @@ public class MainActivity extends Activity {
         c2.addView(Ui.section(this, getString(R.string.sec_costs)));
 
         cWirePrice = Ui.field(this, trim(Prefs.f(this, "wire_price", 2.5f)));
-        cLabor = Ui.field(this, trim(Prefs.f(this, "labor_m2", 2f)));
+        cLaborTotal = Ui.field(this, trim(Prefs.f(this, "labor_total", 0f)));
+        cLabor = Ui.field(this, trim(Prefs.f(this, "labor_m2", 0f)));
         cExtra = Ui.field(this, trim(Prefs.f(this, "extra", 0f)));
 
         LinearLayout r3 = Ui.row(this);
         r3.addView(Ui.labelled(this, getString(R.string.wire_price), cWirePrice), weight(1f, 10));
-        r3.addView(Ui.labelled(this, getString(R.string.labor_m2), cLabor), weight(1f, 0));
+        r3.addView(Ui.labelled(this, getString(R.string.labor_total), cLaborTotal), weight(1f, 0));
         c2.addView(r3);
 
         LinearLayout r4 = Ui.row(this);
         r4.setPadding(0, Ui.dp(this, 10), 0, 0);
+        r4.addView(Ui.labelled(this, getString(R.string.labor_m2), cLabor), weight(1f, 10));
         r4.addView(Ui.labelled(this, getString(R.string.extra_cost), cExtra), weight(1f, 0));
         c2.addView(r4);
+
+        LinearLayout r5 = Ui.row(this);
+        r5.setPadding(0, Ui.dp(this, 10), 0, 0);
+        r5.addView(Ui.labelled(this, getString(R.string.roll_kg_input), cRollKg), weight(1f, 0));
+        c2.addView(r5);
 
         cNote = Ui.field(this, "");
         cNote.setInputType(InputType.TYPE_CLASS_TEXT);
@@ -372,7 +380,7 @@ public class MainActivity extends Activity {
         v.addView(rc);
 
         watchAll(this::recalcCeper, cCellW, cWireD, cRollH, cRollLen, cRolls, cWirePrice,
-                cLabor, cExtra, cNote);
+                cLabor, cLaborTotal, cExtra, cRollKg, cNote);
         sv.addView(v);
         return sv;
     }
@@ -381,12 +389,14 @@ public class MainActivity extends Activity {
         if (cCellW == null || r2Final == null) return;
         double wirePrice = Ui.num(cWirePrice, 0);
         double labor = Ui.num(cLabor, 0);
+        double laborTotal = Ui.num(cLaborTotal, 0);
         double extra = Ui.num(cExtra, 0);
         Calc.Ceper r = Calc.ceper(Ui.num(cCellW, 0), Ui.num(cCellW, 0), Ui.num(cWireD, 0),
-                Ui.num(cRollH, 0), Ui.num(cRollLen, 0), wirePrice, labor, extra,
-                (int) Math.round(Ui.num(cRolls, 0)));
+                Ui.num(cRollH, 0), Ui.num(cRollLen, 0), wirePrice, labor, laborTotal, extra,
+                (int) Math.round(Ui.num(cRolls, 0)), Ui.num(cRollKg, 0));
         Prefs.setF(this, "wire_price", (float) wirePrice);
         Prefs.setF(this, "labor_m2", (float) labor);
+        Prefs.setF(this, "labor_total", (float) laborTotal);
         Prefs.setF(this, "extra", (float) extra);
 
         r2Final.setText(money(r.finalCost));
