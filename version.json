@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
-  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.4/setka-hesap-1.4.apk",
-  "notes": "Çeper setkada tək 'Göz (sm)' sahəsi.\nDüstur dəyişməyib: 13,4 × məftil² ÷ göz (mm)."
+  "versionCode": 6,
+  "versionName": "1.5",
+  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.5/setka-hesap-1.5.apk",
+  "notes": "Nəticələr Excel üslubunda cədvəl (Göstərici | Dəyər).\nHasar uzunluğu əvəzinə Top sayı yazılır, yekun aşağıda göstərilir."
 }

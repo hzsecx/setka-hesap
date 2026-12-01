@@ -66,13 +66,13 @@ final class Calc {
 
     static Ceper ceper(double cellWcm, double cellHcm, double wireMm, double rollHeightM,
                        double rollLengthM, double wirePricePerKg, double laborPerM2,
-                       double extra, double fenceLengthM) {
+                       double extra, int rollCount) {
         Ceper r = new Ceper();
         double cellW = Math.max(0, cellWcm);
         double cellH = Math.max(0, cellHcm);
         double rollH = Math.max(0, rollHeightM);
         double rollL = Math.max(0, rollLengthM);
-        double fence = Math.max(0, fenceLengthM);
+        int rolls = Math.max(0, rollCount);
 
         double cellXmm = Math.max(0.1, cellW * 10.0);
         double cellYmm = Math.max(0.1, cellH * 10.0);
@@ -82,9 +82,9 @@ final class Calc {
         r.rollKg = r.kgPerM2 * r.rollArea;
         r.rollPrice = r.rollKg * Math.max(0, wirePricePerKg);
 
-        r.rolls = rollL > 0 ? (int) Math.ceil(fence / rollL) : 0;
-        r.totalArea = fence * rollH;
-        r.totalKg = r.rollKg * r.rolls;
+        r.rolls = rolls;
+        r.totalArea = rolls * r.rollArea;
+        r.totalKg = rolls * r.rollKg;
         r.wireCost = r.rollPrice * r.rolls;
         r.labor = r.totalArea * Math.max(0, laborPerM2);
         r.extra = Math.max(0, extra);

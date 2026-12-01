@@ -27,8 +27,8 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 5;
-    static final String VERSION_NAME = "1.4";
+    static final int VERSION_CODE = 6;
+    static final String VERSION_NAME = "1.5";
     private static final String MANAT = "₼";
 
     private static final int[] SPACINGS = {10, 15, 20};
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private TextView rArea, rKgM2, rKg, rKgWaste, rPanels, rCost;
 
     // Ceper
-    private EditText cCellW, cWireD, cRollH, cRollLen, cWirePrice, cLabor, cExtra, cFence, cNote;
+    private EditText cCellW, cWireD, cRollH, cRollLen, cRolls, cWirePrice, cLabor, cExtra, cNote;
     private TextView r2M2, r2RollKg, r2RollPrice, r2Rolls, r2TotalKg, r2WireCost, r2Labor, r2Extra, r2Final;
 
     private Updater.Info availableUpdate;
@@ -240,15 +240,15 @@ public class MainActivity extends Activity {
         LinearLayout rc = Ui.card(this);
         rc.setLayoutParams(topMargin(12));
         rc.addView(Ui.section(this, getString(R.string.result)));
-        TextView bigLabel = Ui.tv(this, getString(R.string.cost), 11f, Ui.MUTED);
-        rCost = Ui.bold(this, "—", 27f, Ui.ACCENT);
-        rc.addView(rCost);
-        rc.addView(bigLabel);
-        rArea = rowItem(rc, getString(R.string.area));
-        rKgM2 = rowItem(rc, getString(R.string.kg_per_m2));
-        rKg = rowItem(rc, getString(R.string.total_weight));
-        rKgWaste = rowItem(rc, getString(R.string.weight_waste));
-        rPanels = rowItem(rc, getString(R.string.panels));
+        LinearLayout table = gridTable();
+        rc.addView(table, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        rArea = gridRow(table, getString(R.string.area), false);
+        rKgM2 = gridRow(table, getString(R.string.kg_per_m2), false);
+        rKg = gridRow(table, getString(R.string.total_weight), false);
+        rKgWaste = gridRow(table, getString(R.string.weight_waste), false);
+        rPanels = gridRow(table, getString(R.string.panels), false);
+        rCost = gridRow(table, getString(R.string.cost), true);
         TextView note = Ui.tv(this, getString(R.string.note_panel), 11f, Ui.MUTED);
         note.setPadding(0, Ui.dp(this, 10), 0, 0);
         rc.addView(note);
@@ -306,7 +306,7 @@ public class MainActivity extends Activity {
         cWireD = Ui.field(this, "2,5");
         cRollH = Ui.field(this, "1,5");
         cRollLen = Ui.field(this, "10");
-        cFence = Ui.field(this, "10");
+        cRolls = Ui.field(this, "1");
 
         LinearLayout r1 = Ui.row(this);
         r1.addView(Ui.labelled(this, getString(R.string.cell_w), cCellW), weight(1f, 0));
@@ -321,7 +321,7 @@ public class MainActivity extends Activity {
         LinearLayout r2b = Ui.row(this);
         r2b.setPadding(0, Ui.dp(this, 10), 0, 0);
         r2b.addView(Ui.labelled(this, getString(R.string.roll_len), cRollLen), weight(1f, 10));
-        r2b.addView(Ui.labelled(this, getString(R.string.fence_len), cFence), weight(1f, 0));
+        r2b.addView(Ui.labelled(this, getString(R.string.roll_count), cRolls), weight(1f, 0));
         c1.addView(r2b);
         v.addView(c1);
 
@@ -352,18 +352,18 @@ public class MainActivity extends Activity {
         LinearLayout rc = Ui.card(this);
         rc.setLayoutParams(topMargin(12));
         rc.addView(Ui.section(this, getString(R.string.result)));
-        TextView bigLabel = Ui.tv(this, getString(R.string.final_price), 11f, Ui.MUTED);
-        r2Final = Ui.bold(this, "—", 27f, Ui.ACCENT);
-        rc.addView(r2Final);
-        rc.addView(bigLabel);
-        r2M2 = rowItem(rc, getString(R.string.per_m2) + " (" + getString(R.string.kg) + ")");
-        r2RollKg = rowItem(rc, getString(R.string.roll_kg));
-        r2RollPrice = rowItem(rc, getString(R.string.roll_price));
-        r2Rolls = rowItem(rc, getString(R.string.roll_count));
-        r2TotalKg = rowItem(rc, getString(R.string.total_weight));
-        r2WireCost = rowItem(rc, getString(R.string.wire_cost));
-        r2Labor = rowItem(rc, getString(R.string.labor_cost));
-        r2Extra = rowItem(rc, getString(R.string.extra_line));
+        LinearLayout table2 = gridTable();
+        rc.addView(table2, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        r2M2 = gridRow(table2, getString(R.string.per_m2) + " (" + getString(R.string.kg) + ")", false);
+        r2RollKg = gridRow(table2, getString(R.string.roll_kg), false);
+        r2RollPrice = gridRow(table2, getString(R.string.roll_price), false);
+        r2Rolls = gridRow(table2, getString(R.string.roll_count), false);
+        r2TotalKg = gridRow(table2, getString(R.string.total_weight), false);
+        r2WireCost = gridRow(table2, getString(R.string.wire_cost), false);
+        r2Labor = gridRow(table2, getString(R.string.labor_cost), false);
+        r2Extra = gridRow(table2, getString(R.string.extra_line), false);
+        r2Final = gridRow(table2, getString(R.string.final_price), true);
         TextView formula = Ui.tv(this, getString(R.string.formula_note), 11f, Ui.MUTED);
         formula.setPadding(0, Ui.dp(this, 10), 0, 0);
         rc.addView(formula);
@@ -371,8 +371,8 @@ public class MainActivity extends Activity {
                 topMargin(12));
         v.addView(rc);
 
-        watchAll(this::recalcCeper, cCellW, cWireD, cRollH, cRollLen, cWirePrice,
-                cLabor, cExtra, cFence, cNote);
+        watchAll(this::recalcCeper, cCellW, cWireD, cRollH, cRollLen, cRolls, cWirePrice,
+                cLabor, cExtra, cNote);
         sv.addView(v);
         return sv;
     }
@@ -384,7 +384,7 @@ public class MainActivity extends Activity {
         double extra = Ui.num(cExtra, 0);
         Calc.Ceper r = Calc.ceper(Ui.num(cCellW, 0), Ui.num(cCellW, 0), Ui.num(cWireD, 0),
                 Ui.num(cRollH, 0), Ui.num(cRollLen, 0), wirePrice, labor, extra,
-                Ui.num(cFence, 0));
+                (int) Math.round(Ui.num(cRolls, 0)));
         Prefs.setF(this, "wire_price", (float) wirePrice);
         Prefs.setF(this, "labor_m2", (float) labor);
         Prefs.setF(this, "extra", (float) extra);
@@ -603,19 +603,58 @@ public class MainActivity extends Activity {
         return t;
     }
 
-    private TextView rowItem(LinearLayout parent, String label) {
-        LinearLayout r = Ui.row(this);
-        TextView l = Ui.tv(this, label, 13f, Ui.MUTED);
-        TextView val = Ui.bold(this, "—", 14f, Ui.TEXT);
-        r.addView(l, new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        r.addView(val);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+    private LinearLayout gridTable() {
+        LinearLayout t = Ui.column(this);
+        t.setBackgroundColor(Ui.LINE);
+        t.setPadding(1, 1, 1, 1);
+
+        LinearLayout head = Ui.row(this);
+        TextView h1 = Ui.bold(this, getString(R.string.col_metric), 11.5f, Ui.MUTED);
+        h1.setBackgroundColor(0xFF232B36);
+        h1.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
+        TextView h2 = Ui.bold(this, getString(R.string.col_value), 11.5f, Ui.MUTED);
+        h2.setBackgroundColor(0xFF232B36);
+        h2.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        h2.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
+
+        LinearLayout.LayoutParams p1 = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 0.55f);
+        p1.rightMargin = 1;
+        head.addView(h1, p1);
+        head.addView(h2, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 0.45f));
+        t.addView(head);
+        return t;
+    }
+
+    private TextView gridRow(LinearLayout table, String label, boolean strong) {
+        int idx = table.getChildCount();
+        int bg = strong ? 0xFF2A2418 : (idx % 2 == 0 ? 0xFF171C23 : 0xFF1B222B);
+
+        LinearLayout row = Ui.row(this);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Ui.dp(this, 9);
-        parent.addView(r, lp);
-        return val;
+        rlp.topMargin = 1;
+        table.addView(row, rlp);
+
+        TextView l = Ui.tv(this, label, 12.5f, strong ? Ui.ACCENT : Ui.MUTED);
+        l.setBackgroundColor(bg);
+        l.setPadding(Ui.dp(this, 10), Ui.dp(this, 9), Ui.dp(this, 10), Ui.dp(this, 9));
+        if (strong) l.setTypeface(null, android.graphics.Typeface.BOLD);
+
+        TextView v = Ui.bold(this, "—", 13.5f, strong ? Ui.ACCENT : Ui.TEXT);
+        v.setBackgroundColor(bg);
+        v.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        v.setPadding(Ui.dp(this, 10), Ui.dp(this, 9), Ui.dp(this, 10), Ui.dp(this, 9));
+
+        LinearLayout.LayoutParams p1 = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 0.55f);
+        p1.rightMargin = 1;
+        row.addView(l, p1);
+        row.addView(v, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 0.45f));
+        return v;
     }
 
     private TextView button(String text, Runnable action) {

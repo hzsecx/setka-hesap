@@ -42,13 +42,14 @@
     <string name="wire_price">Məftil qiyməti (₼/kq)</string>
     <string name="labor_m2">Usta pulu (₼/m²)</string>
     <string name="extra_cost">Əlavə xərc (₼)</string>
-    <string name="fence_len">Hasar uzunluğu (m)</string>
+    <string name="col_metric">Göstərici</string>
+    <string name="col_value">Dəyər</string>
     <string name="note">Qeyd</string>
     <string name="note_hint">Qeyd (istəyə bağlı)</string>
 
     <string name="roll_kg">1 top çəkisi</string>
     <string name="roll_price">1 top qiyməti</string>
-    <string name="roll_count">Tor sayı</string>
+    <string name="roll_count">Top sayı</string>
     <string name="wire_cost">Məftil xərci</string>
     <string name="labor_cost">Usta pulu</string>
     <string name="extra_line">Əlavə xərc</string>
