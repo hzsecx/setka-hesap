@@ -10,7 +10,11 @@
     <string name="beton_sub">Armatur tor (beton setka) metrajı</string>
     <string name="ceper_sub">Çeper setka (rabitsa) hesabı</string>
 
-    <string name="sec_dims">Ölçülər</string>
+    <string name="sec_bars">Armatur</string>
+    <string name="long_bars">Uzun atma sayı</string>
+    <string name="short_bars">Qısa atma sayı</string>
+    <string name="mesh_len">Setkanın uzunu (m)</string>
+    <string name="mesh_w">Setkanın eni (m)</string>
     <string name="width_m">En (m)</string>
     <string name="length_m">Uzunluq (m)</string>
     <string name="layers">Qat</string>
@@ -26,7 +30,11 @@
     <string name="kg_per_m2">kq / m²</string>
     <string name="total_weight">Ümumi çəki</string>
     <string name="weight_waste">İtki ilə</string>
-    <string name="panels">Panel (2.15×5 m)</string>
+    <string name="long_total">Uzun atmalar (m)</string>
+    <string name="short_total">Qısa atmalar (m)</string>
+    <string name="bar_total">Cəmi məftil (m)</string>
+    <string name="weight">Çəki</string>
+    <string name="formula_beton">Çəki = cəmi metr × 0,00617 × məftil² (mm).</string>
     <string name="cost">Maya dəyəri</string>
     <string name="share">Paylaş</string>
     <string name="share_chooser">Metrajı paylaş</string>

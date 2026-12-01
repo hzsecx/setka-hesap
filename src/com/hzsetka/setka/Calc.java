@@ -2,43 +2,39 @@ package com.hzsetka.setka;
 
 /** Pure calculation logic: rebar mesh weight and chain-link fence pricing. */
 final class Calc {
-    /** Standard welded mesh panel in Turkey/Azerbaijan: 2.15 x 5.00 m. */
-    static final double PANEL_M2 = 2.15 * 5.00;
-    /** Steel density, kg per mm3. */
-    private static final double STEEL_KG_PER_MM3 = 7.85e-6;
-
     private Calc() {}
 
-    /** kg per m2 for one layer of mesh with given cell size and wire diameter. */
-    static double kgPerM2(int spacingCm, int wireMm) {
-        if (spacingCm <= 0 || wireMm <= 0) return 0;
-        double wireAreaMm2 = Math.PI * wireMm * wireMm / 4.0;
-        double kgPerMeter = wireAreaMm2 * 1000.0 * STEEL_KG_PER_MM3;
-        return 2.0 * (100.0 / spacingCm) * kgPerMeter;
-    }
+    /** Rebar weight per meter: kg/m = 0.00617 x d^2 (d in mm). */
+    static final double REBAR_KG_PER_M_MM2 = 0.00617;
 
     static final class Beton {
+        double longM;
+        double shortM;
+        double totalM;
         double area;
         double kgPerM2;
         double kg;
-        double kgWaste;
-        double cost;
-        int panels;
+        double wireCost;
+        double labor;
+        double finalCost;
     }
 
-    static Beton beton(double widthM, double lengthM, int layers, int spacingCm, int wireMm,
-                       double wastePct, double pricePerKg) {
+    static Beton beton(int longCount, int shortCount, double lengthM, double widthM,
+                       double wireMm, double pricePerKg, double laborTotal) {
         Beton r = new Beton();
-        double area = Math.max(0, widthM) * Math.max(0, lengthM);
-        int lay = Math.max(1, Math.min(4, layers));
-        double waste = Math.max(0, Math.min(50, wastePct));
+        double len = Math.max(0, lengthM);
+        double wid = Math.max(0, widthM);
+        double d = Math.max(0, wireMm);
 
-        r.area = area;
-        r.kgPerM2 = kgPerM2(spacingCm, wireMm) * lay;
-        r.kg = area * r.kgPerM2;
-        r.kgWaste = r.kg * (1.0 + waste / 100.0);
-        r.panels = (int) Math.ceil((area * (1.0 + waste / 100.0)) / PANEL_M2) * lay;
-        r.cost = r.kgWaste * Math.max(0, pricePerKg);
+        r.longM = Math.max(0, longCount) * len;
+        r.shortM = Math.max(0, shortCount) * wid;
+        r.totalM = r.longM + r.shortM;
+        r.area = len * wid;
+        r.kg = r.totalM * REBAR_KG_PER_M_MM2 * d * d;
+        r.kgPerM2 = r.area > 0 ? r.kg / r.area : 0;
+        r.wireCost = r.kg * Math.max(0, pricePerKg);
+        r.labor = Math.max(0, laborTotal);
+        r.finalCost = r.wireCost + r.labor;
         return r;
     }
 

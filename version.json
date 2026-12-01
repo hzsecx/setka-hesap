@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
-  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.7/setka-hesap-1.7.apk",
-  "notes": "Usta pulu: tək sahə 'Usta pulu (₼)'. 9 yazsan 9 ₼ düşür (əvvəl cəmi + m² ikiqat vurulurdu)."
+  "versionCode": 9,
+  "versionName": "1.8",
+  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.8/setka-hesap-1.8.apk",
+  "notes": "Beton setka: atma sayları ilə hesab. Cəmi metr × 0,00617 × məftil² = kq; × ₼/kq + usta pulu = yekun."
 }

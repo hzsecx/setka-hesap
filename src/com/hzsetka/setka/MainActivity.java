@@ -24,15 +24,11 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.util.Locale;
-import java.util.function.IntConsumer;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 8;
-    static final String VERSION_NAME = "1.7";
+    static final int VERSION_CODE = 9;
+    static final String VERSION_NAME = "1.8";
     private static final String MANAT = "₼";
-
-    private static final int[] SPACINGS = {10, 15, 20};
-    private static final int[] WIRES = {6, 8, 10, 12};
 
     private TextView[] tabs;
     private FrameLayout content;
@@ -40,9 +36,8 @@ public class MainActivity extends Activity {
     private TextView banner;
 
     // Beton
-    private EditText bWidth, bLength, bLayers, bWaste, bPrice;
-    private ChipRow bSpacing, bWire;
-    private TextView rArea, rKgM2, rKg, rKgWaste, rPanels, rCost;
+    private EditText bLong, bShort, bLen, bWid, bWire, bPrice, bLabor;
+    private TextView rLong, rShort, rTotalM, rArea, rKgM2, rKg, rWireCost, rLabor, rCost;
 
     // Ceper
     private EditText cCellW, cWireD, cRollH, cRollLen, cRolls, cWirePrice, cLaborTotal, cExtra, cNote, cRollKg;
@@ -196,45 +191,42 @@ public class MainActivity extends Activity {
 
         LinearLayout c1 = Ui.card(this);
         c1.setLayoutParams(topMargin(12));
-        c1.addView(Ui.section(this, getString(R.string.sec_dims)));
+        c1.addView(Ui.section(this, getString(R.string.sec_bars)));
 
-        bWidth = Ui.field(this, "10");
-        bLength = Ui.field(this, "10");
-        bLayers = Ui.field(this, "1");
-        bWaste = Ui.field(this, "5");
+        bLong = Ui.field(this, "4");
+        bShort = Ui.field(this, "12");
+        bLen = Ui.field(this, "3");
+        bWid = Ui.field(this, "0,75");
 
         LinearLayout r1 = Ui.row(this);
-        r1.addView(Ui.labelled(this, getString(R.string.width_m), bWidth), weight(1f, 10));
-        r1.addView(Ui.labelled(this, getString(R.string.length_m), bLength), weight(1f, 0));
+        r1.addView(Ui.labelled(this, getString(R.string.long_bars), bLong), weight(1f, 10));
+        r1.addView(Ui.labelled(this, getString(R.string.short_bars), bShort), weight(1f, 0));
         c1.addView(r1);
 
         LinearLayout r2 = Ui.row(this);
         r2.setPadding(0, Ui.dp(this, 10), 0, 0);
-        r2.addView(Ui.labelled(this, getString(R.string.layers), bLayers), weight(1f, 10));
-        r2.addView(Ui.labelled(this, getString(R.string.waste), bWaste), weight(1f, 0));
+        r2.addView(Ui.labelled(this, getString(R.string.mesh_len), bLen), weight(1f, 10));
+        r2.addView(Ui.labelled(this, getString(R.string.mesh_w), bWid), weight(1f, 0));
         c1.addView(r2);
         v.addView(c1);
 
         LinearLayout c2 = Ui.card(this);
         c2.setLayoutParams(topMargin(12));
-        c2.addView(Ui.section(this, getString(R.string.sec_mesh)));
+        c2.addView(Ui.section(this, getString(R.string.sec_costs)));
 
-        c2.addView(Ui.tv(this, getString(R.string.spacing), 12f, Ui.MUTED));
-        bSpacing = new ChipRow(new String[]{"10", "15", "20"}, 1, idx -> recalcBeton());
-        c2.addView(bSpacing, topMargin(6));
+        bWire = Ui.field(this, "2,5");
+        bPrice = Ui.field(this, trim(Prefs.f(this, "price_kg", 1.65f)));
+        bLabor = Ui.field(this, trim(Prefs.f(this, "labor_beton", 0.15f)));
 
-        TextView wireLabel = Ui.tv(this, getString(R.string.wire), 12f, Ui.MUTED);
-        wireLabel.setPadding(0, Ui.dp(this, 12), 0, 0);
-        c2.addView(wireLabel);
-        bWire = new ChipRow(new String[]{"6", "8", "10", "12"}, 1, idx -> recalcBeton());
-        c2.addView(bWire, topMargin(6));
+        LinearLayout r3 = Ui.row(this);
+        r3.addView(Ui.labelled(this, getString(R.string.wire_mm), bWire), weight(1f, 10));
+        r3.addView(Ui.labelled(this, getString(R.string.wire_price), bPrice), weight(1f, 0));
+        c2.addView(r3);
 
-        LinearLayout priceRow = Ui.row(this);
-        priceRow.setPadding(0, Ui.dp(this, 12), 0, 0);
-        bPrice = Ui.field(this, trim(Prefs.f(this, "price_kg", 1.8f)));
-        priceRow.addView(Ui.labelled(this, getString(R.string.price_kg) + " (" + MANAT + ")", bPrice),
-                weight(1f, 0));
-        c2.addView(priceRow);
+        LinearLayout r4 = Ui.row(this);
+        r4.setPadding(0, Ui.dp(this, 10), 0, 0);
+        r4.addView(Ui.labelled(this, getString(R.string.labor_total), bLabor), weight(1f, 0));
+        c2.addView(r4);
         v.addView(c2);
 
         LinearLayout rc = Ui.card(this);
@@ -243,50 +235,59 @@ public class MainActivity extends Activity {
         LinearLayout table = gridTable();
         rc.addView(table, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        rLong = gridRow(table, getString(R.string.long_total), false);
+        rShort = gridRow(table, getString(R.string.short_total), false);
+        rTotalM = gridRow(table, getString(R.string.bar_total), false);
         rArea = gridRow(table, getString(R.string.area), false);
         rKgM2 = gridRow(table, getString(R.string.kg_per_m2), false);
-        rKg = gridRow(table, getString(R.string.total_weight), false);
-        rKgWaste = gridRow(table, getString(R.string.weight_waste), false);
-        rPanels = gridRow(table, getString(R.string.panels), false);
-        rCost = gridRow(table, getString(R.string.cost), true);
-        TextView note = Ui.tv(this, getString(R.string.note_panel), 11f, Ui.MUTED);
-        note.setPadding(0, Ui.dp(this, 10), 0, 0);
-        rc.addView(note);
+        rKg = gridRow(table, getString(R.string.weight), false);
+        rWireCost = gridRow(table, getString(R.string.wire_cost), false);
+        rLabor = gridRow(table, getString(R.string.labor_cost), false);
+        rCost = gridRow(table, getString(R.string.final_price), true);
+
+        TextView formula = Ui.tv(this, getString(R.string.formula_beton), 11f, Ui.MUTED);
+        formula.setPadding(0, Ui.dp(this, 10), 0, 0);
+        rc.addView(formula);
         rc.addView(ghostButton(getString(R.string.share), () -> shareText(bShareText)),
                 topMargin(12));
         v.addView(rc);
 
-        watchAll(this::recalcBeton, bWidth, bLength, bLayers, bWaste, bPrice);
+        watchAll(this::recalcBeton, bLong, bShort, bLen, bWid, bWire, bPrice, bLabor);
         sv.addView(v);
         return sv;
     }
 
     private void recalcBeton() {
-        if (bWidth == null || rCost == null) return;
-        int spacing = SPACINGS[bSpacing == null ? 1 : bSpacing.selected];
-        int wire = WIRES[bWire == null ? 1 : bWire.selected];
-        int layers = (int) Math.max(1, Math.min(4, Math.round(Ui.num(bLayers, 1))));
+        if (bLong == null || rCost == null) return;
         double price = Ui.num(bPrice, 0);
-        Calc.Beton r = Calc.beton(Ui.num(bWidth, 0), Ui.num(bLength, 0), layers,
-                spacing, wire, Ui.num(bWaste, 5), price);
+        double labor = Ui.num(bLabor, 0);
+        Calc.Beton r = Calc.beton((int) Math.round(Ui.num(bLong, 0)),
+                (int) Math.round(Ui.num(bShort, 0)), Ui.num(bLen, 0), Ui.num(bWid, 0),
+                Ui.num(bWire, 0), price, labor);
         Prefs.setF(this, "price_kg", (float) price);
+        Prefs.setF(this, "labor_beton", (float) labor);
 
-        rCost.setText(money(r.cost));
+        rLong.setText(Ui.n(r.longM, 2) + " " + getString(R.string.m));
+        rShort.setText(Ui.n(r.shortM, 2) + " " + getString(R.string.m));
+        rTotalM.setText(Ui.n(r.totalM, 2) + " " + getString(R.string.m));
         rArea.setText(Ui.n(r.area, 2) + " " + getString(R.string.m2));
-        rKgM2.setText(Ui.n(r.kgPerM2, 2) + " " + getString(R.string.kg) + "/m²");
-        rKg.setText(Ui.n(r.kg, 1) + " " + getString(R.string.kg));
-        rKgWaste.setText(Ui.n(r.kgWaste, 1) + " " + getString(R.string.kg));
-        rPanels.setText(r.panels + " " + getString(R.string.piece));
+        rKgM2.setText(Ui.n(r.kgPerM2, 3) + " " + getString(R.string.kg));
+        rKg.setText(Ui.n(r.kg, 3) + " " + getString(R.string.kg));
+        rWireCost.setText(money(r.wireCost));
+        rLabor.setText(money(r.labor));
+        rCost.setText(money(r.finalCost));
 
         bShareText = getString(R.string.beton_sub) + "\n"
-                + Ui.n(Ui.num(bWidth, 0), 1) + " × " + Ui.n(Ui.num(bLength, 0), 1) + " m · "
-                + layers + " " + getString(R.string.layers) + " · "
-                + spacing + " sm · " + wire + " mm · "
-                + getString(R.string.waste) + " %" + Ui.n(Ui.num(bWaste, 5), 0) + "\n"
-                + getString(R.string.area) + ": " + Ui.n(r.area, 2) + " m²\n"
-                + getString(R.string.weight_waste) + ": " + Ui.n(r.kgWaste, 1) + " kq\n"
-                + getString(R.string.panels) + ": " + r.panels + " " + getString(R.string.piece) + "\n"
-                + getString(R.string.cost) + ": " + money(r.cost);
+                + getString(R.string.long_bars) + ": " + Math.round(Ui.num(bLong, 0)) + " · "
+                + getString(R.string.short_bars) + ": " + Math.round(Ui.num(bShort, 0)) + "\n"
+                + getString(R.string.mesh_len) + ": " + Ui.n(Ui.num(bLen, 0), 2) + " m · "
+                + getString(R.string.mesh_w) + ": " + Ui.n(Ui.num(bWid, 0), 2) + " m\n"
+                + getString(R.string.wire_mm) + ": " + Ui.n(Ui.num(bWire, 0), 1) + " mm\n"
+                + getString(R.string.bar_total) + ": " + Ui.n(r.totalM, 2) + " m\n"
+                + getString(R.string.weight) + ": " + Ui.n(r.kg, 3) + " kq\n"
+                + getString(R.string.wire_cost) + ": " + money(r.wireCost) + "\n"
+                + getString(R.string.labor_cost) + ": " + money(r.labor) + "\n"
+                + getString(R.string.final_price) + ": " + money(r.finalCost);
     }
 
     // ------------------------------------------------------------- ceper tab
@@ -715,52 +716,5 @@ public class MainActivity extends Activity {
 
     private void watchAll(Runnable r, EditText... fields) {
         for (EditText f : fields) Ui.watch(f, r);
-    }
-
-    /** Segmented control: a row of mutually exclusive pill buttons. */
-    private final class ChipRow extends LinearLayout {
-        final TextView[] views;
-        int selected;
-        final IntConsumer listener;
-
-        ChipRow(String[] labels, int sel, IntConsumer listener) {
-            super(MainActivity.this);
-            this.listener = listener;
-            this.selected = Math.max(0, Math.min(labels.length - 1, sel));
-            setOrientation(HORIZONTAL);
-            views = new TextView[labels.length];
-            for (int i = 0; i < labels.length; i++) {
-                TextView t = Ui.tv(MainActivity.this, labels[i], 13f, Ui.TEXT);
-                t.setGravity(Gravity.CENTER);
-                t.setPadding(0, Ui.dp(MainActivity.this, 8), 0,
-                        Ui.dp(MainActivity.this, 8));
-                final int idx = i;
-                t.setOnClickListener(v -> select(idx));
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-                lp.rightMargin = i == labels.length - 1 ? 0 : Ui.dp(MainActivity.this, 6);
-                addView(t, lp);
-                views[i] = t;
-            }
-            paint();
-        }
-
-        void select(int idx) {
-            selected = idx;
-            paint();
-            if (listener != null) listener.accept(idx);
-        }
-
-        private void paint() {
-            for (int i = 0; i < views.length; i++) {
-                boolean on = i == selected;
-                views[i].setBackground(on
-                        ? Ui.box(MainActivity.this, Ui.ACCENT, 10, 0)
-                        : Ui.box(MainActivity.this, Ui.FIELD, 10, Ui.LINE));
-                views[i].setTextColor(on ? 0xFF12151A : Ui.TEXT);
-                views[i].setTypeface(null, on ? android.graphics.Typeface.BOLD
-                        : android.graphics.Typeface.NORMAL);
-            }
-        }
     }
 }
