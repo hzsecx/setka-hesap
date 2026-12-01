@@ -1,75 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Setka Hesap</string>
-    <string name="tagline">Metraj &amp; maliyet</string>
+    <string name="app_name">Setka Hesabı</string>
+    <string name="tagline">Metraj və qiymət</string>
 
     <string name="tab_beton">Beton</string>
     <string name="tab_ceper">Çeper</string>
     <string name="tab_settings">Ayarlar</string>
 
-    <string name="beton_sub">Betonarme hasır metrajı</string>
-    <string name="ceper_sub">Tel örgü / panel çit metrajı</string>
+    <string name="beton_sub">Armatur tor (beton setka) metrajı</string>
+    <string name="ceper_sub">Çeper setka (rabitsa) hesabı</string>
 
-    <string name="sec_dims">Ölçüler</string>
-    <string name="width_m">Genişlik (m)</string>
-    <string name="length_m">Uzunluk (m)</string>
-    <string name="layers">Kat</string>
-    <string name="waste">Fire (%)</string>
+    <string name="sec_dims">Ölçülər</string>
+    <string name="width_m">En (m)</string>
+    <string name="length_m">Uzunluq (m)</string>
+    <string name="layers">Qat</string>
+    <string name="waste">İtki (%)</string>
 
-    <string name="sec_mesh">Hasır</string>
-    <string name="spacing">Göz aralığı (cm)</string>
-    <string name="wire">Tel çapı (mm)</string>
-    <string name="price_kg">Fiyat (kg)</string>
+    <string name="sec_mesh">Tor</string>
+    <string name="spacing">Göz (sm)</string>
+    <string name="wire">Məftil (mm)</string>
+    <string name="price_kg">Qiymət (kq)</string>
 
-    <string name="result">Sonuç</string>
-    <string name="area">Alan</string>
-    <string name="kg_per_m2">kg / m²</string>
-    <string name="total_weight">Toplam ağırlık</string>
-    <string name="weight_waste">Fire dahil</string>
+    <string name="result">Nəticə</string>
+    <string name="area">Sahə</string>
+    <string name="kg_per_m2">kq / m²</string>
+    <string name="total_weight">Ümumi çəki</string>
+    <string name="weight_waste">İtki ilə</string>
     <string name="panels">Panel (2.15×5 m)</string>
-    <string name="cost">Maliyet</string>
+    <string name="cost">Maya dəyəri</string>
     <string name="share">Paylaş</string>
     <string name="share_chooser">Metrajı paylaş</string>
 
-    <string name="perimeter">Çevre (m)</string>
-    <string name="height">Yükseklik (m)</string>
-    <string name="panel_width">Panel genişliği (m)</string>
-    <string name="brace_rows">Gergi sırası</string>
-    <string name="gates">Kapı adedi</string>
-    <string name="gate_width">Kapı genişliği (m)</string>
-    <string name="panel_price">Panel fiyatı</string>
-    <string name="post_price">Direk fiyatı</string>
-    <string name="posts">Direk adedi</string>
-    <string name="wire_area">Tel örgü alanı</string>
-    <string name="brace_len">Gergi teli</string>
+    <string name="sec_cell">Göz ölçüsü</string>
+    <string name="cell_w">Göz eni (sm)</string>
+    <string name="cell_h">Göz hündürlüyü (sm)</string>
+    <string name="roll_h">Tor hündürlüyü (m)</string>
+    <string name="roll_len">Tor uzunluğu (m)</string>
 
-    <string name="sec_prices">Fiyatlar</string>
-    <string name="sec_lang">Dil</string>
-    <string name="currency">Para birimi</string>
-    <string name="sec_updates">Güncelleme</string>
-    <string name="check_updates">Güncelleme kontrol et</string>
-    <string name="auto_check">Açılışta kontrol et</string>
+    <string name="sec_costs">Qiymət və xərc</string>
+    <string name="wire_price">Məftil qiyməti (₼/kq)</string>
+    <string name="labor_m2">Usta pulu (₼/m²)</string>
+    <string name="extra_cost">Əlavə xərc (₼)</string>
+    <string name="fence_len">Hasar uzunluğu (m)</string>
+    <string name="note">Qeyd</string>
+    <string name="note_hint">Qeyd (istəyə bağlı)</string>
 
-    <string name="update_title">Güncelleme var</string>
-    <string name="update_now">Güncelle</string>
+    <string name="roll_kg">1 top çəkisi</string>
+    <string name="roll_price">1 top qiyməti</string>
+    <string name="roll_count">Tor sayı</string>
+    <string name="wire_cost">Məftil xərci</string>
+    <string name="labor_cost">Usta pulu</string>
+    <string name="extra_line">Əlavə xərc</string>
+    <string name="final_price">Yekun qiymət</string>
+    <string name="formula_note">Düstur: göz eni × göz hündürlüyü = 1 m² çəki (kq), sonra hündürlük × uzunluq.</string>
+    <string name="per_m2">1 m²</string>
+
+    <string name="sec_updates">Yeniləmə</string>
+    <string name="check_updates">Yeniləməni yoxla</string>
+    <string name="auto_check">Açılışda yoxla</string>
+
+    <string name="update_title">Yeniləmə var</string>
+    <string name="update_now">Yenilə</string>
     <string name="update_later">Sonra</string>
-    <string name="update_checking">Kontrol ediliyor...</string>
-    <string name="update_none">Güncel sürümdesiniz</string>
-    <string name="update_error">Sunucuya ulaşılamadı</string>
-    <string name="downloading">İndiriliyor</string>
-    <string name="preparing">Kurulum hazırlanıyor</string>
-    <string name="install_permission">Bu uygulamaya \"bilinmeyen uygulama kurma\" izni verin, sonra bu ekrana dönün.</string>
-    <string name="install_started">Kurulum ekranı açılıyor</string>
-    <string name="update_done">Güncelleme kuruldu</string>
-    <string name="update_failed">Kurulum başarısız</string>
-    <string name="version">Sürüm</string>
+    <string name="update_checking">Yoxlanılır…</string>
+    <string name="update_none">Ən son versiyadasınız</string>
+    <string name="update_error">Serverə çatmaq olmadı</string>
+    <string name="downloading">Endirilir</string>
+    <string name="preparing">Quraşdırma hazırlanır</string>
+    <string name="install_permission">Bu tətbiqə \"naməlum tətbiq quraşdırma\" icazəsi verin, sonra bu ekrana qayıdın.</string>
+    <string name="install_started">Quraşdırma ekranı açılır</string>
+    <string name="update_done">Yeniləmə quraşdırıldı</string>
+    <string name="update_failed">Quraşdırma alınmadı</string>
+    <string name="version">Versiya</string>
     <string name="note_panel">Panel ölçüsü 2.15 × 5.00 m</string>
-    <string name="about">Beton ve çeper setka metrajı. Çevrimdışı çalışır, fiyatlar cihazda saklanır.</string>
-    <string name="update_notes">Yenilikler</string>
-    <string name="new_update_banner">Yeni sürüm hazır: v%1$s</string>
-    <string name="retry">Tekrar dene</string>
-    <string name="piece">adet</string>
-    <string name="kg">kg</string>
+    <string name="about">Beton və çeper setka metrajı. Oflayn işləyir, qiymətlər cihazda saxlanılır.</string>
+    <string name="update_notes">Yeniliklər</string>
+    <string name="new_update_banner">Yeni versiya hazır: v%1$s</string>
+    <string name="retry">Yenidən cəhd et</string>
+    <string name="piece">ədəd</string>
+    <string name="kg">kq</string>
     <string name="m2">m²</string>
     <string name="m">m</string>
 </resources>

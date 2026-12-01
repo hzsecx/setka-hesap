@@ -1,8 +1,8 @@
 package com.hzsetka.setka;
 
-/** Pure calculation logic: mesh weight and fence quantities. */
+/** Pure calculation logic: rebar mesh weight and chain-link fence pricing. */
 final class Calc {
-    /** Standard welded mesh panel in Turkey: 2.15 x 5.00 m. */
+    /** Standard welded mesh panel in Turkey/Azerbaijan: 2.15 x 5.00 m. */
     static final double PANEL_M2 = 2.15 * 5.00;
     /** Steel density, kg per mm3. */
     private static final double STEEL_KG_PER_MM3 = 7.85e-6;
@@ -42,26 +42,46 @@ final class Calc {
         return r;
     }
 
+    /**
+     * Chain-link (rabitsa) roll pricing, simple trade formula:
+     * kg per m2 = cell width (cm) x cell height (cm);
+     * roll weight = kg/m2 x roll height x roll length.
+     */
     static final class Ceper {
-        int panels;
-        int posts;
-        double wireM2;
-        double braceM;
-        double cost;
+        double kgPerM2;
+        double rollArea;
+        double rollKg;
+        double rollPrice;
+        int rolls;
+        double totalArea;
+        double totalKg;
+        double wireCost;
+        double labor;
+        double extra;
+        double finalCost;
     }
 
-    static Ceper ceper(double perimeterM, double heightM, double panelWidthM, int braceRows,
-                       int gates, double gateWidthM, double panelPrice, double postPrice) {
+    static Ceper ceper(double cellWcm, double cellHcm, double rollHeightM, double rollLengthM,
+                       double wirePricePerKg, double laborPerM2, double extra, double fenceLengthM) {
         Ceper r = new Ceper();
-        double perimeter = Math.max(0, perimeterM);
-        double gateTotal = Math.max(0, gates) * Math.max(0, gateWidthM);
-        double covered = Math.max(0, perimeter - gateTotal);
+        double cellW = Math.max(0, cellWcm);
+        double cellH = Math.max(0, cellHcm);
+        double rollH = Math.max(0, rollHeightM);
+        double rollL = Math.max(0, rollLengthM);
+        double fence = Math.max(0, fenceLengthM);
 
-        r.panels = panelWidthM > 0 ? (int) Math.ceil(covered / panelWidthM) : 0;
-        r.posts = r.panels + 1 + Math.max(0, gates) * 2;
-        r.wireM2 = perimeter * Math.max(0, heightM);
-        r.braceM = perimeter * Math.max(0, braceRows);
-        r.cost = r.panels * Math.max(0, panelPrice) + r.posts * Math.max(0, postPrice);
+        r.kgPerM2 = cellW * cellH;
+        r.rollArea = rollH * rollL;
+        r.rollKg = r.kgPerM2 * r.rollArea;
+        r.rollPrice = r.rollKg * Math.max(0, wirePricePerKg);
+
+        r.rolls = rollL > 0 ? (int) Math.ceil(fence / rollL) : 0;
+        r.totalArea = fence * rollH;
+        r.totalKg = r.rollKg * r.rolls;
+        r.wireCost = r.rollPrice * r.rolls;
+        r.labor = r.totalArea * Math.max(0, laborPerM2);
+        r.extra = Math.max(0, extra);
+        r.finalCost = r.wireCost + r.labor + r.extra;
         return r;
     }
 }

@@ -5,11 +5,11 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
@@ -27,8 +27,9 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 2;
-    static final String VERSION_NAME = "1.1";
+    static final int VERSION_CODE = 3;
+    static final String VERSION_NAME = "1.2";
+    private static final String MANAT = "₼";
 
     private static final int[] SPACINGS = {10, 15, 20};
     private static final int[] WIRES = {6, 8, 10, 12};
@@ -38,14 +39,14 @@ public class MainActivity extends Activity {
     private View[] screens;
     private TextView banner;
 
+    // Beton
     private EditText bWidth, bLength, bLayers, bWaste, bPrice;
-    private TextView bPriceLabel;
     private ChipRow bSpacing, bWire;
     private TextView rArea, rKgM2, rKg, rKgWaste, rPanels, rCost;
 
-    private EditText cPerim, cHeight, cPanelW, cRows, cGates, cGateW, cPanelPrice, cPostPrice;
-    private TextView cPanelLabel, cPostLabel;
-    private TextView r2Panels, r2Posts, r2Wire, r2Brace, r2Cost;
+    // Ceper
+    private EditText cCellW, cCellH, cRollH, cRollLen, cWirePrice, cLabor, cExtra, cFence, cNote;
+    private TextView r2M2, r2RollKg, r2RollPrice, r2Rolls, r2TotalKg, r2WireCost, r2Labor, r2Extra, r2Final;
 
     private Updater.Info availableUpdate;
     private Updater.Info pendingUpdate;
@@ -56,26 +57,16 @@ public class MainActivity extends Activity {
     private boolean updatePrompted = false;
 
     @Override
-    protected void attachBaseContext(Context base) {
-        String lang = Prefs.lang(base);
-        Locale locale = new Locale(lang);
-        Locale.setDefault(locale);
-        Configuration cfg = new Configuration(base.getResources().getConfiguration());
-        cfg.setLocale(locale);
-        super.attachBaseContext(base.createConfigurationContext(cfg));
-    }
-
-    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(Ui.BG);
         getWindow().setNavigationBarColor(Ui.BG);
 
-        // Build screens first so result views exist before recalculating.
         View beton = buildBeton();
         View ceper = buildCeper();
         View settings = buildSettings();
         screens = new View[]{beton, ceper, settings};
+
         content = new FrameLayout(this);
         for (View s : screens) {
             content.addView(s, new FrameLayout.LayoutParams(
@@ -176,9 +167,8 @@ public class MainActivity extends Activity {
             t.setPadding(0, Ui.dp(this, 9), 0, Ui.dp(this, 9));
             final int idx = i;
             t.setOnClickListener(v -> showTab(idx));
-            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            wrap.addView(t, tp);
+            wrap.addView(t, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             tabs[i] = t;
         }
         return wrap;
@@ -241,10 +231,9 @@ public class MainActivity extends Activity {
 
         LinearLayout priceRow = Ui.row(this);
         priceRow.setPadding(0, Ui.dp(this, 12), 0, 0);
-        bPrice = Ui.field(this, trim(Prefs.f(this, "price_kg", 25f)));
-        bPriceLabel = Ui.tv(this, getString(R.string.price_kg) + " ("
-                + Prefs.curSymbol(this) + ")", 12f, Ui.MUTED);
-        priceRow.addView(Ui.labelledView(this, bPriceLabel, bPrice), weight(1f, 0));
+        bPrice = Ui.field(this, trim(Prefs.f(this, "price_kg", 1.8f)));
+        priceRow.addView(Ui.labelled(this, getString(R.string.price_kg) + " (" + MANAT + ")", bPrice),
+                weight(1f, 0));
         c2.addView(priceRow);
         v.addView(c2);
 
@@ -282,8 +271,7 @@ public class MainActivity extends Activity {
                 spacing, wire, Ui.num(bWaste, 5), price);
         Prefs.setF(this, "price_kg", (float) price);
 
-        String cur = Prefs.curSymbol(this);
-        rCost.setText(Ui.money(r.cost, cur));
+        rCost.setText(money(r.cost));
         rArea.setText(Ui.n(r.area, 2) + " " + getString(R.string.m2));
         rKgM2.setText(Ui.n(r.kgPerM2, 2) + " " + getString(R.string.kg) + "/m²");
         rKg.setText(Ui.n(r.kg, 1) + " " + getString(R.string.kg));
@@ -291,14 +279,14 @@ public class MainActivity extends Activity {
         rPanels.setText(r.panels + " " + getString(R.string.piece));
 
         bShareText = getString(R.string.beton_sub) + "\n"
-                + Ui.n(Ui.num(bWidth, 0), 1) + " x " + Ui.n(Ui.num(bLength, 0), 1) + " m · "
+                + Ui.n(Ui.num(bWidth, 0), 1) + " × " + Ui.n(Ui.num(bLength, 0), 1) + " m · "
                 + layers + " " + getString(R.string.layers) + " · "
-                + spacing + " cm · " + wire + " mm · "
+                + spacing + " sm · " + wire + " mm · "
                 + getString(R.string.waste) + " %" + Ui.n(Ui.num(bWaste, 5), 0) + "\n"
                 + getString(R.string.area) + ": " + Ui.n(r.area, 2) + " m²\n"
-                + getString(R.string.weight_waste) + ": " + Ui.n(r.kgWaste, 1) + " kg\n"
+                + getString(R.string.weight_waste) + ": " + Ui.n(r.kgWaste, 1) + " kq\n"
                 + getString(R.string.panels) + ": " + r.panels + " " + getString(R.string.piece) + "\n"
-                + getString(R.string.cost) + ": " + Ui.money(r.cost, cur);
+                + getString(R.string.cost) + ": " + money(r.cost);
     }
 
     // ------------------------------------------------------------- ceper tab
@@ -312,95 +300,115 @@ public class MainActivity extends Activity {
 
         LinearLayout c1 = Ui.card(this);
         c1.setLayoutParams(topMargin(12));
-        c1.addView(Ui.section(this, getString(R.string.sec_dims)));
+        c1.addView(Ui.section(this, getString(R.string.sec_cell)));
 
-        cPerim = Ui.field(this, "50");
-        cHeight = Ui.field(this, "2");
-        cPanelW = Ui.field(this, "2,5");
-        cRows = Ui.field(this, "2");
-        cGates = Ui.field(this, "0");
-        cGateW = Ui.field(this, "3");
+        cCellW = Ui.field(this, "2,5");
+        cCellH = Ui.field(this, "2,5");
+        cRollH = Ui.field(this, "1,5");
+        cRollLen = Ui.field(this, "10");
 
         LinearLayout r1 = Ui.row(this);
-        r1.addView(Ui.labelled(this, getString(R.string.perimeter), cPerim), weight(1f, 10));
-        r1.addView(Ui.labelled(this, getString(R.string.height), cHeight), weight(1f, 0));
+        r1.addView(Ui.labelled(this, getString(R.string.cell_w), cCellW), weight(1f, 10));
+        r1.addView(Ui.labelled(this, getString(R.string.cell_h), cCellH), weight(1f, 0));
         c1.addView(r1);
 
         LinearLayout r2 = Ui.row(this);
         r2.setPadding(0, Ui.dp(this, 10), 0, 0);
-        r2.addView(Ui.labelled(this, getString(R.string.panel_width), cPanelW), weight(1f, 10));
-        r2.addView(Ui.labelled(this, getString(R.string.brace_rows), cRows), weight(1f, 0));
+        r2.addView(Ui.labelled(this, getString(R.string.roll_h), cRollH), weight(1f, 10));
+        r2.addView(Ui.labelled(this, getString(R.string.roll_len), cRollLen), weight(1f, 0));
         c1.addView(r2);
-
-        LinearLayout r3 = Ui.row(this);
-        r3.setPadding(0, Ui.dp(this, 10), 0, 0);
-        r3.addView(Ui.labelled(this, getString(R.string.gates), cGates), weight(1f, 10));
-        r3.addView(Ui.labelled(this, getString(R.string.gate_width), cGateW), weight(1f, 0));
-        c1.addView(r3);
         v.addView(c1);
 
         LinearLayout c2 = Ui.card(this);
         c2.setLayoutParams(topMargin(12));
-        c2.addView(Ui.section(this, getString(R.string.sec_prices)));
+        c2.addView(Ui.section(this, getString(R.string.sec_costs)));
 
-        cPanelPrice = Ui.field(this, trim(Prefs.f(this, "price_panel", 850f)));
-        cPostPrice = Ui.field(this, trim(Prefs.f(this, "price_post", 450f)));
-        cPanelLabel = Ui.tv(this, getString(R.string.panel_price) + " ("
-                + Prefs.curSymbol(this) + ")", 12f, Ui.MUTED);
-        cPostLabel = Ui.tv(this, getString(R.string.post_price) + " ("
-                + Prefs.curSymbol(this) + ")", 12f, Ui.MUTED);
+        cWirePrice = Ui.field(this, trim(Prefs.f(this, "wire_price", 2.5f)));
+        cLabor = Ui.field(this, trim(Prefs.f(this, "labor_m2", 2f)));
+        cExtra = Ui.field(this, trim(Prefs.f(this, "extra", 0f)));
+        cFence = Ui.field(this, "10");
+
+        LinearLayout r3 = Ui.row(this);
+        r3.addView(Ui.labelled(this, getString(R.string.wire_price), cWirePrice), weight(1f, 10));
+        r3.addView(Ui.labelled(this, getString(R.string.labor_m2), cLabor), weight(1f, 0));
+        c2.addView(r3);
+
         LinearLayout r4 = Ui.row(this);
-        r4.addView(Ui.labelledView(this, cPanelLabel, cPanelPrice), weight(1f, 10));
-        r4.addView(Ui.labelledView(this, cPostLabel, cPostPrice), weight(1f, 0));
+        r4.setPadding(0, Ui.dp(this, 10), 0, 0);
+        r4.addView(Ui.labelled(this, getString(R.string.extra_cost), cExtra), weight(1f, 10));
+        r4.addView(Ui.labelled(this, getString(R.string.fence_len), cFence), weight(1f, 0));
         c2.addView(r4);
+
+        cNote = Ui.field(this, "");
+        cNote.setInputType(InputType.TYPE_CLASS_TEXT);
+        cNote.setHint(getString(R.string.note_hint));
+        c2.addView(Ui.labelled(this, getString(R.string.note), cNote), topMargin(10));
         v.addView(c2);
 
         LinearLayout rc = Ui.card(this);
         rc.setLayoutParams(topMargin(12));
         rc.addView(Ui.section(this, getString(R.string.result)));
-        TextView bigLabel = Ui.tv(this, getString(R.string.cost), 11f, Ui.MUTED);
-        r2Cost = Ui.bold(this, "—", 27f, Ui.ACCENT);
-        rc.addView(r2Cost);
+        TextView bigLabel = Ui.tv(this, getString(R.string.final_price), 11f, Ui.MUTED);
+        r2Final = Ui.bold(this, "—", 27f, Ui.ACCENT);
+        rc.addView(r2Final);
         rc.addView(bigLabel);
-        r2Panels = rowItem(rc, getString(R.string.panels));
-        r2Posts = rowItem(rc, getString(R.string.posts));
-        r2Wire = rowItem(rc, getString(R.string.wire_area));
-        r2Brace = rowItem(rc, getString(R.string.brace_len));
+        r2M2 = rowItem(rc, getString(R.string.per_m2) + " (" + getString(R.string.kg) + ")");
+        r2RollKg = rowItem(rc, getString(R.string.roll_kg));
+        r2RollPrice = rowItem(rc, getString(R.string.roll_price));
+        r2Rolls = rowItem(rc, getString(R.string.roll_count));
+        r2TotalKg = rowItem(rc, getString(R.string.total_weight));
+        r2WireCost = rowItem(rc, getString(R.string.wire_cost));
+        r2Labor = rowItem(rc, getString(R.string.labor_cost));
+        r2Extra = rowItem(rc, getString(R.string.extra_line));
+        TextView formula = Ui.tv(this, getString(R.string.formula_note), 11f, Ui.MUTED);
+        formula.setPadding(0, Ui.dp(this, 10), 0, 0);
+        rc.addView(formula);
         rc.addView(ghostButton(getString(R.string.share), () -> shareText(cShareText)),
                 topMargin(12));
         v.addView(rc);
 
-        watchAll(this::recalcCeper, cPerim, cHeight, cPanelW, cRows, cGates, cGateW,
-                cPanelPrice, cPostPrice);
+        watchAll(this::recalcCeper, cCellW, cCellH, cRollH, cRollLen, cWirePrice, cLabor,
+                cExtra, cFence, cNote);
         sv.addView(v);
         return sv;
     }
 
     private void recalcCeper() {
-        if (cPerim == null || r2Cost == null) return;
-        double panelPrice = Ui.num(cPanelPrice, 0);
-        double postPrice = Ui.num(cPostPrice, 0);
-        Calc.Ceper r = Calc.ceper(Ui.num(cPerim, 0), Ui.num(cHeight, 0),
-                Ui.num(cPanelW, 2.5), (int) Math.round(Ui.num(cRows, 0)),
-                (int) Math.round(Ui.num(cGates, 0)), Ui.num(cGateW, 3),
-                panelPrice, postPrice);
-        Prefs.setF(this, "price_panel", (float) panelPrice);
-        Prefs.setF(this, "price_post", (float) postPrice);
+        if (cCellW == null || r2Final == null) return;
+        double wirePrice = Ui.num(cWirePrice, 0);
+        double labor = Ui.num(cLabor, 0);
+        double extra = Ui.num(cExtra, 0);
+        Calc.Ceper r = Calc.ceper(Ui.num(cCellW, 0), Ui.num(cCellH, 0), Ui.num(cRollH, 0),
+                Ui.num(cRollLen, 0), wirePrice, labor, extra, Ui.num(cFence, 0));
+        Prefs.setF(this, "wire_price", (float) wirePrice);
+        Prefs.setF(this, "labor_m2", (float) labor);
+        Prefs.setF(this, "extra", (float) extra);
 
-        r2Cost.setText(Ui.money(r.cost, Prefs.curSymbol(this)));
-        r2Panels.setText(r.panels + " " + getString(R.string.piece));
-        r2Posts.setText(r.posts + " " + getString(R.string.piece));
-        r2Wire.setText(Ui.n(r.wireM2, 1) + " " + getString(R.string.m2));
-        r2Brace.setText(Ui.n(r.braceM, 0) + " " + getString(R.string.m));
+        r2Final.setText(money(r.finalCost));
+        r2M2.setText(Ui.n(r.kgPerM2, 2) + " " + getString(R.string.kg));
+        r2RollKg.setText(Ui.n(r.rollKg, 2) + " " + getString(R.string.kg));
+        r2RollPrice.setText(money(r.rollPrice));
+        r2Rolls.setText(r.rolls + " " + getString(R.string.piece));
+        r2TotalKg.setText(Ui.n(r.totalKg, 1) + " " + getString(R.string.kg));
+        r2WireCost.setText(money(r.wireCost));
+        r2Labor.setText(money(r.labor));
+        r2Extra.setText(money(r.extra));
 
+        String note = cNote.getText().toString().trim();
         cShareText = getString(R.string.ceper_sub) + "\n"
-                + getString(R.string.perimeter) + ": " + Ui.n(Ui.num(cPerim, 0), 1) + " m · "
-                + getString(R.string.height) + ": " + Ui.n(Ui.num(cHeight, 0), 1) + " m\n"
-                + getString(R.string.panels) + ": " + r.panels + " " + getString(R.string.piece) + "\n"
-                + getString(R.string.posts) + ": " + r.posts + " " + getString(R.string.piece) + "\n"
-                + getString(R.string.wire_area) + ": " + Ui.n(r.wireM2, 1) + " m²\n"
-                + getString(R.string.brace_len) + ": " + Ui.n(r.braceM, 0) + " m\n"
-                + getString(R.string.cost) + ": " + Ui.money(r.cost, Prefs.curSymbol(this));
+                + getString(R.string.cell_w) + ": " + Ui.n(Ui.num(cCellW, 0), 1) + " · "
+                + getString(R.string.cell_h) + ": " + Ui.n(Ui.num(cCellH, 0), 1) + "\n"
+                + getString(R.string.roll_h) + ": " + Ui.n(Ui.num(cRollH, 0), 1) + " m · "
+                + getString(R.string.roll_len) + ": " + Ui.n(Ui.num(cRollLen, 0), 1) + " m\n"
+                + getString(R.string.roll_kg) + ": " + Ui.n(r.rollKg, 2) + " kq\n"
+                + getString(R.string.roll_price) + ": " + money(r.rollPrice) + "\n"
+                + getString(R.string.roll_count) + ": " + r.rolls + "\n"
+                + getString(R.string.total_weight) + ": " + Ui.n(r.totalKg, 1) + " kq\n"
+                + getString(R.string.wire_cost) + ": " + money(r.wireCost) + "\n"
+                + getString(R.string.labor_cost) + ": " + money(r.labor) + "\n"
+                + getString(R.string.extra_line) + ": " + money(r.extra) + "\n"
+                + getString(R.string.final_price) + ": " + money(r.finalCost)
+                + (note.isEmpty() ? "" : "\n" + getString(R.string.note) + ": " + note);
     }
 
     // ---------------------------------------------------------- settings tab
@@ -411,32 +419,7 @@ public class MainActivity extends Activity {
         int p = Ui.dp(this, 16);
         v.setPadding(p, Ui.dp(this, 8), p, Ui.dp(this, 40));
 
-        LinearLayout langCard = Ui.card(this);
-        langCard.addView(Ui.section(this, getString(R.string.sec_lang)));
-        final String[] codes = {"tr", "ru"};
-        int langSel = "ru".equals(Prefs.lang(this)) ? 1 : 0;
-        ChipRow langChips = new ChipRow(new String[]{"Türkçe", "Русский"}, langSel, idx -> {
-            String code = codes[idx];
-            if (!code.equals(Prefs.lang(MainActivity.this))) {
-                Prefs.setLang(MainActivity.this, code);
-                recreate();
-            }
-        });
-        langCard.addView(langChips);
-        v.addView(langCard);
-
-        LinearLayout curCard = Ui.card(this);
-        curCard.setLayoutParams(topMargin(12));
-        curCard.addView(Ui.section(this, getString(R.string.currency)));
-        ChipRow curChips = new ChipRow(Prefs.CURRENCIES, Prefs.currency(this), idx -> {
-            Prefs.setCurrency(MainActivity.this, idx);
-            recalcAll();
-        });
-        curCard.addView(curChips);
-        v.addView(curCard);
-
         LinearLayout updCard = Ui.card(this);
-        updCard.setLayoutParams(topMargin(12));
         updCard.addView(Ui.section(this, getString(R.string.sec_updates)));
         updCard.addView(Ui.tv(this, getString(R.string.version) + " " + VERSION_NAME
                 + " (" + VERSION_CODE + ")", 13f, Ui.TEXT));
@@ -601,24 +584,12 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- helpers
 
     private void recalcAll() {
-        refreshPriceLabels();
         recalcBeton();
         recalcCeper();
     }
 
-    private void refreshPriceLabels() {
-        String cur = Prefs.curSymbol(this);
-        if (bPriceLabel != null) {
-            bPriceLabel.setText(getString(R.string.price_kg) + " (" + cur + ")");
-        }
-        if (cPanelLabel != null) {
-            cPanelLabel.setText(getString(R.string.panel_price) + " (" + cur + ")");
-            cPostLabel.setText(getString(R.string.post_price) + " (" + cur + ")");
-        }
-    }
-
-    private void watchAll(Runnable r, EditText... fields) {
-        for (EditText f : fields) Ui.watch(f, r);
+    private String money(double v) {
+        return Ui.n(v, 2) + " " + MANAT;
     }
 
     private TextView subtitle(String text) {
@@ -693,6 +664,10 @@ public class MainActivity extends Activity {
 
     private void toast(String msg) {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    }
+
+    private void watchAll(Runnable r, EditText... fields) {
+        for (EditText f : fields) Ui.watch(f, r);
     }
 
     /** Segmented control: a row of mutually exclusive pill buttons. */

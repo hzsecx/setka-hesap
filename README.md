@@ -1,18 +1,19 @@
 # Setka Hesap
 
-Betonarme hasır (beton setka) ve tel örgü / panel çit (çeper setka) metrajı ve
-maliyet hesaplayıcı. Çevrimdışı çalışır, Türkçe ve Rusça arayüz, uygulama içi
-güncelleme.
+Betonarme tor (beton setka) və çeper setka (rabitsa) metrajı və qiymət
+hesablayıcısı. Oflayn işləyir, Azərbaycan dilində, tək valyuta — manat (₼),
+tətbiq daxilində yenilənmə.
 
 ## Özellikler
 
-- **Beton setka:** en × boy, kat sayısı, göz aralığı (10/15/20 cm), tel çapı
-  (6/8/10/12 mm), fire %. Sonuç: alan, kg/m², toplam ağırlık, fire dahil ağırlık,
-  2.15 × 5.00 m panel adedi, maliyet.
-- **Çeper setka:** çevre, yükseklik, panel genişliği, gergi sırası, kapı adedi ve
-  genişliği, panel/direk fiyatı. Sonuç: panel, direk, tel örgü m², gergi teli,
-  maliyet.
-- **Ayarlar:** TR/RU dil, para birimi (₺ $ € ₽ so'm), açılışta güncelleme kontrolü.
+- **Beton setka:** en × uzunluq, qat sayı, göz (10/15/20 sm), məftil (6/8/10/12
+  mm), itki %. Nəticə: sahə, kq/m², ümumi çəki, itki ilə çəki, 2.15 × 5.00 m
+  panel sayı, maya dəyəri.
+- **Çeper setka:** göz eni × göz hündürlüyü (sm) = 1 m² çəki (kq); tor
+  hündürlüyü × tor uzunluğu = 1 top çəkisi; məftil qiyməti (₼/kq) ilə 1 top
+  qiyməti; hasar uzunluğuna görə top sayı, ümumi çəki, məftil xərci, usta pulu
+  (₼/m²), əlavə xərc, qeyd və yekun təmiz qiymət.
+- **Ayarlar:** açılışda yeniləmə yoxlaması, versiya, GitHub linki.
 - **Güncelleme:** `version.json` okunur, yeni `versionCode` varsa "Güncelle"
   düğmesi APK'yı indirir ve `PackageInstaller` ile kurar. Aynı imza anahtarı
   kullanıldığı için uygulama silinip yeniden kurulmaz, üzerine güncellenir.
@@ -51,10 +52,10 @@ Uygulama `version.json` dosyasını `main` dalından okur:
 
 ```
 AndroidManifest.xml
-res/                     # strings (tr, ru), tema, ikonlar
+res/                     # strings (az), tema, ikonlar
 src/com/hzsetka/setka/
-  MainActivity.java      # sekmeler, girişler, sonuçlar, güncelleme akışı
-  Calc.java              # saf hesaplama (kg/m², panel, maliyet)
+  MainActivity.java      # sekmeler, girişler, nəticələr, yeniləmə axını
+  Calc.java              # təmiz hesablama (kq/m², top, qiymət)
   Updater.java           # version.json, indirme, PackageInstaller
   InstallReceiver.java   # kurulum sonucu
   Prefs.java  Ui.java
