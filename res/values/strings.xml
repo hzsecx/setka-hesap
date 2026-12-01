@@ -84,8 +84,6 @@
     <string name="update_failed">Quraşdırma alınmadı</string>
     <string name="version">Versiya</string>
     <string name="note_panel">Panel ölçüsü 2.15 × 5.00 m</string>
-    <string name="reset_values">Dəyərləri sıfırla</string>
-    <string name="reset_confirm">Bütün yadda saxlanmış qiymətlər və girişlər sıfırlansın?</string>
     <string name="about">Beton və çeper setka metrajı. Oflayn işləyir, qiymətlər cihazda saxlanılır.</string>
     <string name="update_notes">Yeniliklər</string>
     <string name="new_update_banner">Yeni versiya hazır: v%1$s</string>

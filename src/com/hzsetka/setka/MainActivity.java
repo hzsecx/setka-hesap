@@ -26,8 +26,8 @@ import java.io.File;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    static final int VERSION_CODE = 10;
-    static final String VERSION_NAME = "1.9";
+    static final int VERSION_CODE = 11;
+    static final String VERSION_NAME = "2.0";
     private static final String MANAT = "₼";
 
     private TextView[] tabs;
@@ -37,11 +37,11 @@ public class MainActivity extends Activity {
 
     // Beton
     private EditText bLong, bShort, bLen, bWid, bWire, bPrice, bLabor;
-    private TextView rLong, rShort, rTotalM, rArea, rKgM2, rKg, rWireCost, rLabor, rCost;
+    private TextView rLong, rShort, rTotalM, rArea, rKgM2, rKg, rRate, rWireCost, rLabor, rCost;
 
     // Ceper
     private EditText cCellW, cWireD, cRollH, cRollLen, cRolls, cWirePrice, cLaborTotal, cExtra, cNote, cRollKg;
-    private TextView r2M2, r2RollKg, r2RollPrice, r2Rolls, r2TotalKg, r2WireCost, r2Labor, r2Extra, r2Final;
+    private TextView r2M2, r2RollKg, r2RollPrice, r2Rolls, r2TotalKg, r2Rate, r2WireCost, r2Labor, r2Extra, r2Final;
 
     private Updater.Info availableUpdate;
     private Updater.Info pendingUpdate;
@@ -54,6 +54,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (Prefs.prefsVersion(this) != VERSION_CODE) {
+            Prefs.resetValues(this, VERSION_CODE);
+        }
         getWindow().setStatusBarColor(Ui.BG);
         getWindow().setNavigationBarColor(Ui.BG);
 
@@ -241,6 +244,7 @@ public class MainActivity extends Activity {
         rArea = gridRow(table, getString(R.string.area), false);
         rKgM2 = gridRow(table, getString(R.string.kg_per_m2), false);
         rKg = gridRow(table, getString(R.string.weight), false);
+        rRate = gridRow(table, getString(R.string.wire_price), false);
         rWireCost = gridRow(table, getString(R.string.wire_cost), false);
         rLabor = gridRow(table, getString(R.string.labor_cost), false);
         rCost = gridRow(table, getString(R.string.final_price), true);
@@ -273,6 +277,7 @@ public class MainActivity extends Activity {
         rArea.setText(Ui.n(r.area, 2) + " " + getString(R.string.m2));
         rKgM2.setText(Ui.n(r.kgPerM2, 3) + " " + getString(R.string.kg));
         rKg.setText(Ui.n(r.kg, 3) + " " + getString(R.string.kg));
+        rRate.setText(Ui.n(price, 2) + " ₼");
         rWireCost.setText(money(r.wireCost));
         rLabor.setText(money(r.labor));
         rCost.setText(money(r.finalCost));
@@ -282,7 +287,8 @@ public class MainActivity extends Activity {
                 + getString(R.string.short_bars) + ": " + Math.round(Ui.num(bShort, 0)) + "\n"
                 + getString(R.string.mesh_len) + ": " + Ui.n(Ui.num(bLen, 0), 2) + " m · "
                 + getString(R.string.mesh_w) + ": " + Ui.n(Ui.num(bWid, 0), 2) + " m\n"
-                + getString(R.string.wire_mm) + ": " + Ui.n(Ui.num(bWire, 0), 1) + " mm\n"
+                + getString(R.string.wire_mm) + ": " + Ui.n(Ui.num(bWire, 0), 1) + " mm · "
+                + getString(R.string.wire_price) + ": " + money(Ui.num(bPrice, 0)) + "\n"
                 + getString(R.string.bar_total) + ": " + Ui.n(r.totalM, 2) + " m\n"
                 + getString(R.string.weight) + ": " + Ui.n(r.kg, 3) + " kq\n"
                 + getString(R.string.wire_cost) + ": " + money(r.wireCost) + "\n"
@@ -363,6 +369,7 @@ public class MainActivity extends Activity {
         r2RollPrice = gridRow(table2, getString(R.string.roll_price), false);
         r2Rolls = gridRow(table2, getString(R.string.roll_count), false);
         r2TotalKg = gridRow(table2, getString(R.string.total_weight), false);
+        r2Rate = gridRow(table2, getString(R.string.wire_price), false);
         r2WireCost = gridRow(table2, getString(R.string.wire_cost), false);
         r2Labor = gridRow(table2, getString(R.string.labor_cost), false);
         r2Extra = gridRow(table2, getString(R.string.extra_line), false);
@@ -399,6 +406,7 @@ public class MainActivity extends Activity {
         r2RollPrice.setText(money(r.rollPrice));
         r2Rolls.setText(r.rolls + " " + getString(R.string.piece));
         r2TotalKg.setText(Ui.n(r.totalKg, 1) + " " + getString(R.string.kg));
+        r2Rate.setText(Ui.n(wirePrice, 2) + " ₼");
         r2WireCost.setText(money(r.wireCost));
         r2Labor.setText(money(r.labor));
         r2Extra.setText(money(r.extra));
@@ -409,6 +417,7 @@ public class MainActivity extends Activity {
                 + getString(R.string.wire_mm) + ": " + Ui.n(Ui.num(cWireD, 0), 1) + " mm\n"
                 + getString(R.string.roll_h) + ": " + Ui.n(Ui.num(cRollH, 0), 1) + " m · "
                 + getString(R.string.roll_len) + ": " + Ui.n(Ui.num(cRollLen, 0), 1) + " m\n"
+                + getString(R.string.wire_price) + ": " + money(wirePrice) + "\n"
                 + getString(R.string.roll_kg) + ": " + Ui.n(r.rollKg, 2) + " kq\n"
                 + getString(R.string.roll_price) + ": " + money(r.rollPrice) + "\n"
                 + getString(R.string.roll_count) + ": " + r.rolls + "\n"
@@ -462,16 +471,7 @@ public class MainActivity extends Activity {
         about.addView(link);
         v.addView(about);
 
-        TextView reset = ghostButton(getString(R.string.reset_values), () ->
-                new AlertDialog.Builder(this)
-                        .setMessage(getString(R.string.reset_confirm))
-                        .setPositiveButton(android.R.string.ok, (d, w) -> {
-                            getSharedPreferences("setka", MODE_PRIVATE).edit().clear().apply();
-                            recreate();
-                        })
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show());
-        v.addView(reset, topMargin(12));
+
 
         sv.addView(v);
         return sv;

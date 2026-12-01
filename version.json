@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "1.9",
-  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v1.9/setka-hesap-1.9.apk",
-  "notes": "Ayarlarda 'Dəyərləri sıfırla' düyməsi. Köhnə yaddaş qiymətləri (məs. 2,5 ₼/kq) sıfırlanır."
+  "versionCode": 11,
+  "versionName": "2.0",
+  "apkUrl": "https://github.com/hzsecx/setka-hesap/releases/download/v2.0/setka-hesap-2.0.apk",
+  "notes": "Yeni versiyada qiymətlər avtomatik defaulta qayıdır (əl ilə sıfırlama yoxdur).\nCədvəldə məftil qiyməti sətri göstərilir."
 }

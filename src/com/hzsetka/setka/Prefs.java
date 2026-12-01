@@ -27,4 +27,17 @@ final class Prefs {
     static void setAutoCheck(Context c, boolean v) {
         sp(c).edit().putBoolean("auto", v).apply();
     }
+
+    static int prefsVersion(Context c) {
+        return sp(c).getInt("prefs_version", 0);
+    }
+
+    /** Keeps the update-check flag, drops everything else (old prices, labor). */
+    static void resetValues(Context c, int version) {
+        boolean auto = autoCheck(c);
+        sp(c).edit().clear()
+                .putBoolean("auto", auto)
+                .putInt("prefs_version", version)
+                .apply();
+    }
 }
